@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LPK Delfi Wonosobo - Hospitality Academy — Bersama BP3MI Wonosobo | Buku Lembar Kerja Praktik (SOLO Taxonomy) oleh Giyono Asfarrasyid</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            navy: {
+              950: '#060E1A',
+              900: '#0B192C',
+              800: '#13294B',
+              700: '#1E3A5F',
+            },
+            gold: {
+              600: '#8F6D2E',
+              500: '#A8833E',
+              400: '#C5A059',
+              300: '#DEC082',
+              100: '#F8F2E4',
+            },
+            ivory: '#FAF8F5',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FAF8F5;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+    .font-serif-luxury {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+      }
+      .print-break-before {
+        page-break-before: always;
+      }
+      .print-avoid-break {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-ivory text-slate-800 antialiased">
+  <div id="toast-container" class="no-print fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+  <div id="app-root" class="flex-1 flex flex-col"></div>
+  <div id="modal-root" class="no-print fixed inset-0 z-40 hidden items-center justify-center bg-navy-950/75 p-4"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const AUTHOR_NAME = "Giyono Asfarrasyid";
+      const INSTITUTION_NAME = "LPK Delfi Wonosobo - Hospitality Academy — Bersama BP3MI Wonosobo";
+      const STORAGE_KEY = "lpk_delfi_practical_workbook_solo_v2";
+
+      function escapeHTML(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      // =========================================================================
+      // 1. STANDAR LEVEL PENILAIAN SOLO TAXONOMY (5 LEVEL)
+      // =========================================================================
+      const SOLO_LEVELS = [
+        {
+          level: 1,
+          code: "L1",
+          name: "Prestructural",
+          labelId: "Prestruktural",
+          percent: 20,
+          badgeBg: "bg-rose-100 text-rose-900 border-rose-300",
+          activeBg: "bg-rose-700 text-white border-rose-900",
+          shortDesc: "Belum memahami alur SOP, melewatkan aspek kebersihan/keselamatan dasar, atau membutuhkan arahan penuh instruktur."
+        },
+        {
+          level: 2,
+          code: "L2",
+          name: "Unistructural",
+          labelId: "Unistruktural",
+          percent: 40,
+          badgeBg: "bg-amber-100 text-amber-900 border-amber-300",
+          activeBg: "bg-amber-600 text-white border-amber-800",
+          shortDesc: "Mampu melaksanakan satu keterampilan tunggal secara terpisah namun belum terhubung dengan standar keselamatan/kualitas menyeluruh."
+        },
+        {
+          level: 3,
+          code: "L3",
+          name: "Multistructural",
+          labelId: "Multistruktural",
+          percent: 60,
+          badgeBg: "bg-sky-100 text-sky-900 border-sky-300",
+          activeBg: "bg-sky-700 text-white border-sky-900",
+          shortDesc: "Menjalankan beberapa langkah berurutan (persiapan alat, pelaksanaan, pembersihan) namun belum terintegrasi penuh kecepatan & risikonya."
+        },
+        {
+          level: 4,
+          code: "L4",
+          name: "Relational",
+          labelId: "Relasional (Kompeten)",
+          percent: 80,
+          badgeBg: "bg-emerald-100 text-emerald-900 border-emerald-300",
+          activeBg: "bg-emerald-700 text-white border-emerald-900",
+          shortDesc: "Mengintegrasikan seluruh tahapan kerja secara utuh, higienis, aman sesuai USPH/HACCP/SOLAS, dan paham alasan teknis tiap langkah."
+        },
+        {
+          level: 5,
+          code: "L5",
+          name: "Extended Abstract",
+          labelId: "Abstrak Meluas (Mastery)",
+          percent: 100,
+          badgeBg: "bg-purple-100 text-purple-900 border-purple-300",
+          activeBg: "bg-navy-900 text-gold-300 border-gold-400",
+          shortDesc: "Menguasai praktik mandiri di bawah simulasi tekanan lapangan, memecahkan kendala kreatif tanpa celah, dan layak membimbing rekan."
+        }
+      ];
+
+      function getSoloInfoByScore(avgScore) {
+        if (!avgScore || avgScore <= 0) {
+          return {
+            level: 0,
+            name: "Belum Dinilai",
+            labelId: "Menunggu Observasi",
+            percent: 0,
+            competent: false,
+            badgeBg: "bg-slate-100 text-slate-600 border-slate-300"
+          };
+        }
+        if (avgScore < 1.5) return Object.assign({}, SOLO_LEVELS[0], { competent: false });
+        if (avgScore < 2.5) return Object.assign({}, SOLO_LEVELS[1], { competent: false });
+        if (avgScore < 3.5) return Object.assign({}, SOLO_LEVELS[2], { competent: false });
+        if (avgScore < 4.5) return Object.assign({}, SOLO_LEVELS[3], { competent: true });
+        return Object.assign({}, SOLO_LEVELS[4], { competent: true });
+      }
+
+      // =========================================================================
+      // 2. DATA 6 MODUL PRAKTIK BERBASIS PERSONNEL (19 ROLE WORKSHEETS LENGKAP)
+      // =========================================================================
+      const PRACTICAL_MODULES = [
+        {
+          id: "prac-fo",
+          code: "MOD-PRAC-01",
+          badge: "Front Office & Purser",
+          title: "Lembar Kerja Praktik Front Office & Guest Relations",
+          subtitle: "3 Role Worksheets: Purser Desk Embarkation, Land Hotel Front Desk & Bell/Night Audit",
+          learningObjective:
+            "Peserta training mampu menyiapkan meja resepsi/purser, mengeksekusi check-in/embarkasi <30 detik, memverifikasi paspor/visa & RFID SeaPass/EMV Pre-Auth, menangani bagasi trolley tanpa hambatan koridor SOLAS, menyelesaikan keluhan dengan metode L.E.A.R.N., serta menutup Night Audit dan manifest darurat tanpa selisih.",
+          roleWorksheets: [
+            {
+              roleId: "fo-role-1",
+              roleName: "Guest Relations Officer / Purser Desk (Cruise Ship)",
+              zoneTitle: "Role Worksheet 1.1 — Embarkation Wave, RFID SeaPass Folio & SOLAS Muster Control",
+              toolsRequired: [
+                "Terminal Maritime PMS, Encoder RFID SeaPass / Medallion & Scanner Paspor",
+                "Kartu Muster Station SOLAS, Formulir Deklarasi Bea Cukai/Kesehatan & Pulpen Tersanitasi",
+                "Disinfektan Permukaan & Tisu Sekali Pakai"
+              ],
+              writtenTasks: [
+                {
+                  id: "fo-w1",
+                  title: "Tugas Tertulis 1.1 — Verifikasi Embarkasi, Otorisasi Folio ($50/Malam) & Briefing SOLAS",
+                  prompt:
+                    "Skenario: Keluarga tamu (2 dewasa, 1 anak) tiba pada gelombang embarkasi pukul 13:15 untuk pelayaran 7 malam. Lengkapi prosedur verifikasi identitas, perhitungan otorisasi deposit cashless SeaPass ($50/malam/kabin), dan instruksi wajib SOLAS sebelum tamu menuju kabin:",
+                  fields: [
+                    { key: "fo1_doc", label: "1. Dokumen Keimigrasian & Manifest yang Diverifikasi (Paspor, Visa, Boarding Pass):", placeholder: "Tuliskan dokumen yang dicocokkan dan aturan penyimpanan paspor pelabuhan..." },
+                    { key: "fo1_folio", label: "2. Perhitungan Deposit SeaPass (7 Malam x $50) & Aturan Zero-Balance Debarkasi:", placeholder: "Tuliskan total otorisasi ($350) & batas peringatan saldo 80%..." },
+                    { key: "fo1_solas", label: "3. Informasi Wajib SOLAS Muster Station & Waktu Wajib Muster Drill:", placeholder: "Tuliskan nomor Muster Station dan kewajiban hadir sebelum kapal berlayar..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "fo-p1",
+                  taskName: "Praktik Fisik 1.1 — Persiapan Konter Purser, Greeting <30 Detik, Encoding RFID & Sanitasi",
+                  steps: [
+                    "Grooming maritim rapi (seragam disetrika, name badge, kuku pendek bersih, cuci tangan 20 detik) dan menyeka konter, scanner paspor, serta pulpen dengan disinfektan.",
+                    "Menyambut tamu dalam <30 detik dengan kontak mata, senyum hangat, dan salam standar pelayaran.",
+                    "Memindai paspor/boarding pass, mengaktifkan akun cashless SeaPass/RFID, menyerahkan kartu muster, dan menjelaskan arah lift/dek kabin dengan jelas."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "fo-ind-1",
+                  weight: 50,
+                  criterion: "Kesiapan Konter Purser, Grooming & Sanitasi Alat (RFID/Scanner/Pulpen)",
+                  prestructural: "Seragam kurang rapi atau konter berantakan; lupa mensanitasi scanner dan pulpen tamu.",
+                  unistructural: "Menyiapkan kartu RFID saja namun lupa cek status kesiapan kabin atau manifest.",
+                  multistructural: "Menyiapkan seluruh perangkat & sanitasi konter secara berurutan dengan sedikit arahan.",
+                  relational: "Grooming sempurna, konter tersanitasi menyeluruh, serta seluruh perangkat PMS/RFID siap sebelum gelombang tamu.",
+                  extendedAbstract: "Mengantisipasi lonjakan antrean embarkasi dengan menyiapkan jalur cepat keluarga/VIP dan cadangan encoder offline."
+                },
+                {
+                  id: "fo-ind-2",
+                  weight: 50,
+                  criterion: "Eksekusi Embarkasi <30 Detik, Akurasi Folio SeaPass & Briefing SOLAS Muster",
+                  prestructural: "Terlambat menyapa tamu, keliru membaca identitas/folio, atau melewatkan info SOLAS muster.",
+                  unistructural: "Menyapa dengan sopan tetapi proses verifikasi paspor atau encoding RFID masih terputus-putus.",
+                  multistructural: "Menyelesaikan check-in, deposit, dan kartu dengan benar tetapi penyampaian info SOLAS masih kaku.",
+                  relational: "Greeting <30 detik penuh kehangatan; verifikasi paspor, otorisasi folio, encoding RFID & briefing muster akurat 100%.",
+                  extendedAbstract: "Mempersonalisasi sambutan pelayaran, menjelaskan fitur aplikasi kapal, dan mencegah potensi sengketa tagihan."
+                }
+              ]
+            },
+            {
+              roleId: "fo-role-2",
+              roleName: "Front Desk Agent & Concierge (Land Hotel)",
+              zoneTitle: "Role Worksheet 1.2 — Check-In Hotel <30 Detik, EMV Pre-Auth & Service Recovery L.E.A.R.N.",
+              toolsRequired: [
+                "Hotel PMS, Keycard Encoder, Terminal Kartu EMV & Kartu Registrasi",
+                "Peta Destinasi Lokal, Voucher Welcome Drink & Log Keluhan Tamu"
+              ],
+              writtenTasks: [
+                {
+                  id: "fo-w2",
+                  title: "Tugas Tertulis 1.2 — Skrip Pemulihan Keluhan Tamu Metode L.E.A.R.N.",
+                  prompt:
+                    "Skenario: Tamu bisnis tiba pukul 15:30 setelah penerbangan tertunda dan mendapati kamar connecting pesanannya belum selesai dibersihkan 25 menit melewati jam check-in. Susun dialog dan tindakan nyata menggunakan 5 tahap L.E.A.R.N. (Listen, Empathize, Apologize, Resolve, Notify):",
+                  fields: [
+                    { key: "fo2_lea", label: "1. Tahap L - E - A (Mendengar Aktif, Empati & Permintaan Maaf Tanpa Menyalahkan):", placeholder: "Tuliskan respons empatik yang menenangkan tamu..." },
+                    { key: "fo2_rn", label: "2. Tahap R - N (Solusi Konkret dengan Housekeeping, Lounge & Follow-Up):", placeholder: "Tuliskan konfirmasi waktu pasti kamar siap, voucher lounge, & panggilan follow-up..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "fo-p2",
+                  taskName: "Praktik Fisik 1.2 — Simulasi Check-In EMV Pre-Auth, Key Encoding & Roleplay Keluhan L.E.A.R.N.",
+                  steps: [
+                    "Memverifikasi reservasi & KTP/Paspor tamu, melakukan pre-authorization kartu kredit EMV untuk kamar + insidental secara transparan.",
+                    "Mengkodekan keycard tanpa menyebutkan nomor kamar secara keras (privasi keamanan), lalu memberikan arah lift dan fasilitas hotel.",
+                    "Memperagakan roleplay penanganan komplain dengan metode L.E.A.R.N. secara tenang dan mencatatnya di log PMS."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "fo-ind-3",
+                  weight: 50,
+                  criterion: "Akurasi Check-In Hotel, Privasi Nomor Kamar & Otorisasi Pembayaran EMV",
+                  prestructural: "Menyebutkan nomor kamar keras-keras atau memberikan kunci tanpa verifikasi identitas resmi.",
+                  unistructural: "Mengkodekan kunci dengan benar tetapi lupa menjelaskan rincian pre-authorization insidental.",
+                  multistructural: "Menjalankan check-in, key encoding, dan info fasilitas sesuai urutan dengan sedikit koreksi.",
+                  relational: "Check-in <30 detik, privasi nomor kamar terjaga, EMV pre-auth akurat, dan penjelasan fasilitas sangat jelas.",
+                  extendedAbstract: "Menawarkan rekomendasi concierge lokal secara proaktif sesuai profil perjalanan tamu bisnis maupun keluarga."
+                },
+                {
+                  id: "fo-ind-4",
+                  weight: 50,
+                  criterion: "Penerapan Metode L.E.A.R.N. dalam Pemulihan Keluhan & Pencatatan Log",
+                  prestructural: "Bersikap defensif, menyalahkan Housekeeping, atau mengabaikan tindak lanjut.",
+                  unistructural: "Meminta maaf kepada tamu tetapi belum memastikan solusi waktu pasti atau lupa mencatat log.",
+                  multistructural: "Menerapkan urutan L.E.A.R.N. dan koordinasi departemen dengan bantuan pengecekan supervisor.",
+                  relational: "Tenang menerapkan L.E.A.R.N. hingga tuntas, solusi tepat waktu, dan follow-up tercatat lengkap di PMS.",
+                  extendedAbstract: "Mengubah tamu yang kecewa menjadi loyal melalui komunikasi elegan dan evaluasi akar masalah bersama tim."
+                }
+              ]
+            },
+            {
+              roleId: "fo-role-3",
+              roleName: "Bell Captain / Luggage Marshal & Night Auditor",
+              zoneTitle: "Role Worksheet 1.3 — Koreografi Bagasi Trolley & Rekonsiliasi Night Audit / Manifest",
+              toolsRequired: [
+                "Bell Trolley / Luggage Cart, Tag Bagasi Berwarna, Radio HT & Pemindai RFID",
+                "Laporan POS Outlet Harian, Checklist Night Audit & Daftar Manifest Evakuasi"
+              ],
+              writtenTasks: [
+                {
+                  id: "fo-w3",
+                  title: "Tugas Tertulis 1.3 — Audit Selisih POS & Keamanan Koridor Bagasi",
+                  prompt:
+                    "Skenario: Saat Night Audit pukul 01:30 ditemukan 1 transaksi restoran senilai $85 belum masuk ke folio kamar tamu yang akan check-out pukul 06:00 pagi. Tuliskan langkah rekonsiliasi serta aturan keselamatan trolley bagasi di koridor:",
+                  fields: [
+                    { key: "fo3_audit", label: "1. Langkah Verifikasi Struk POS, Posting Manual & Dokumentasi Audit Pagi:", placeholder: "Tuliskan pengecekan tanda tangan struk, posting ke folio, & catatan serah-terima..." },
+                    { key: "fo3_luggage", label: "2. Aturan Pemuatan Trolley Bagasi & Larangan Menghalangi Fire Screen Door:", placeholder: "Tuliskan susunan koper berat/ringan dan aturan parkir trolley..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "fo-p3",
+                  taskName: "Praktik Fisik 1.3 — Inspeksi Trolley, Pengantaran Bagasi & Penutupan Night Audit",
+                  steps: [
+                    "Memeriksa roda, rem, dan bumper trolley; menyusun koper berat di bawah tanpa menghalangi pandangan.",
+                    "Mengantar bagasi ke kamar/kabin, mengorientasikan lampu/AC/pintu darurat, menyeka pegangan trolley, dan mengembalikannya ke locker.",
+                    "Menutup batch POS, mencocokkan saldo folio, dan mencetak manifest evakuasi/muster darurat untuk shift pagi."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "fo-ind-5",
+                  weight: 50,
+                  criterion: "Koreografi Bagasi Aman, Tagging & Pengembalian Trolley ke Locker",
+                  prestructural: "Menumpuk koper melebihi batas aman, salah kamar, atau membiarkan trolley menghalangi pintu tahan api.",
+                  unistructural: "Memindahkan koper ke kamar namun lupa memeriksa kondisi trolley atau tidak memberi orientasi kamar.",
+                  multistructural: "Memeriksa tag, mengantar bagasi dengan aman, dan mengembalikan trolley ke locker sesuai urutan dasar.",
+                  relational: "Pemuatan seimbang, tag terverifikasi 100%, orientasi kamar jelas, trolley diseka & dikembalikan rapi.",
+                  extendedAbstract: "Mengelola arus bagasi rombongan besar secara efisien tanpa kepadatan lift dan proaktif membantu tamu lansia."
+                },
+                {
+                  id: "fo-ind-6",
+                  weight: 50,
+                  criterion: "Ketelitian Rekonsiliasi Night Audit, Sinkronisasi Waktu & Cetak Manifest",
+                  prestructural: "Menutup tanggal bisnis dengan selisih folio tanpa penyelidikan atau lupa mencetak manifest darurat.",
+                  unistructural: "Menjalankan proses tutup hari tetapi melewatkan pengecekan akun saldo tinggi/unbatched POS.",
+                  multistructural: "Menyeimbangkan transaksi harian dan mencetak laporan dengan bantuan pengecekan supervisor.",
+                  relational: "Rekonsiliasi POS & folio akurat 100%, manifest darurat tercetak lengkap, dan handover pagi siap.",
+                  extendedAbstract: "Mendeteksi anomali transaksi sejak dini dan menyusun ringkasan okupansi serta VIP arrival untuk manajemen."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "prac-hk",
+          code: "MOD-PRAC-02",
+          badge: "Housekeeping & Laundry",
+          title: "Lembar Kerja Praktik Kebersihan Fisik, Kamar/Kabin & Laundry",
+          subtitle: "4 Role Worksheets: Stateroom/Room Attendant, Public Area & Restroom, Project & Vomit Spill Kit, Laundry Master",
+          learningObjective:
+            "Peserta training mampu mempraktikkan kebersihan fisik nyata secara komprehensif: sistem 3 ember USPH (RED Wash, GREY Rinse, WHITE Sanitize 100 PPM Bleach + test strip), kain microfiber 4 warna, pembersihan kamar/kabin penuh (making bed hospital corners, kamar mandi dwell time, sapu/HEPA vacuum/pel), pembersihan lobi/restroom umum, proyek carpet extraction/floor polishing, penanganan Vomit Spill Kit, serta disinfeksi termal laundry 71°C.",
+          roleWorksheets: [
+            {
+              roleId: "hk-role-1",
+              roleName: "Stateroom Attendant (Cruise) & Room Attendant (Land Hotel)",
+              zoneTitle: "Role Worksheet 2.1 — Pembersihan Kamar/Kabin Penuh (Trolley -> Ketuk 3x -> Making Bed -> Bath -> Lantai -> Locker)",
+              toolsRequired: [
+                "Housekeeping Trolley, HEPA Vacuum Cleaner, Sapu & Pengki Lobi, Set Pel & Ember Wringer",
+                "3 Ember USPH: RED Bucket (Wash), GREY Bucket (Rinse), WHITE Bucket (Sanitize 100 PPM Bleach) + Strip Uji Klorin",
+                "Kain Microfiber 4 Warna: Merah (Toilet), Kuning (Wastafel/Shower), Biru (Kaca/Cermin), Hijau (Furnitur)"
+              ],
+              writtenTasks: [
+                {
+                  id: "hk-w1",
+                  title: "Tugas Tertulis 2.1 — Perencanaan 3 Ember USPH, Kain 4 Warna & Deteksi Bedbug",
+                  prompt:
+                    "Lengkapi lembar perencanaan sanitasi kamar/kabin sebelum memulai praktik fisik pembersihan:",
+                  fields: [
+                    { key: "hk1_buckets", label: "1. Isi & Fungsi 3 Ember USPH (RED Wash - GREY Rinse - WHITE Sanitize 100 PPM Bleach):", placeholder: "Jelaskan mengapa GREY Rinse wajib ada sebelum WHITE Sanitize..." },
+                    { key: "hk1_cloths", label: "2. Pembagian Zona Kain Microfiber 4 Warna (Merah, Kuning, Biru, Hijau):", placeholder: "Tuliskan zona spesifik tiap warna kain agar bebas kontaminasi silang..." },
+                    { key: "hk1_bedbug", label: "3. Titik Inspeksi Kutu Busuk (Bedbug) & Prosedur Tanda 'Do Not Disturb':", placeholder: "Tuliskan area jahitan kasur/headboard yang diperiksa & aturan DND..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "hk-p1",
+                  taskName: "Praktik Fisik 2.1 — Pembersihan Kamar/Kabin Lengkap dari Awal hingga Pengembalian Alat ke Locker",
+                  steps: [
+                    "Cuci tangan 20 detik, pakai APD (sarung tangan nitril, sepatu anti-selip), siapkan trolley lengkap & uji larutan WHITE bucket (100 PPM) dengan test strip.",
+                    "Parkir trolley sejajar dinding tanpa menghalangi pintu tahan api, ketuk pintu 3x ('Housekeeping'), nyalakan lampu, cek kerusakan & barang tertinggal.",
+                    "Kumpulkan sampah terpisah dan lepas sprei/handuk kotor tanpa mengibaskannya (stripping), masukkan ke kantong linen kotor.",
+                    "Lakukan Making Bed dengan sudut lipatan hospital corners yang kencang, duvet rata, dan bantal simetris.",
+                    "Bersihkan & sanitasi kamar mandi (shower, wastafel, cermin, dan toilet terakhir memakai kain merah) dengan waktu kontak basah (dwell time) penuh, lalu sapu, HEPA vacuum, pel lantai, buang sampah, dan kembalikan alat bersih ke locker."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "hk-ind-1",
+                  weight: 50,
+                  criterion: "Persiapan Trolley, Uji Strip 100 PPM (3 Ember USPH) & Teknik Making Bed Hospital Corners",
+                  prestructural: "Trolley tidak lengkap, salah warna ember, mengibaskan sprei kotor, atau hasil tempat tidur kusut.",
+                  unistructural: "Mengetuk pintu dan menyiapkan alat dasar tetapi lipatan hospital corners masih longgar atau lupa tes strip.",
+                  multistructural: "Menjalankan persiapan trolley, stripping aman, dan making bed sesuai urutan dengan waktu agak lambat.",
+                  relational: "3 ember USPH & tes strip akurat, stripping tanpa mengibas, cek bedbug/lost & found, serta bed simetris kencang.",
+                  extendedAbstract: "Menyelesaikan tata tempat tidur dan kamar setara standar suite VIP bintang lima dengan kecepatan tinggi tanpa cacat."
+                },
+                {
+                  id: "hk-ind-2",
+                  weight: 50,
+                  criterion: "Sanitasi Kamar Mandi (Kain 4 Warna & Dwell Time), Lantai (Broom/Vacuum/Mop) & Reset Locker",
+                  prestructural: "Menggunakan satu kain untuk toilet dan wastafel atau meninggalkan air kotor di ember saat selesai.",
+                  unistructural: "Menyapu dan mengepel lantai tetapi melewatkan dwell time disinfektan pada gagang pintu/toilet.",
+                  multistructural: "Memakai kain kode warna dan alat lantai secara berurutan namun masih tertinggal noda air di cermin.",
+                  relational: "Zero kontaminasi silang, dwell time penuh, cermin/krom berkilau, lantai bersih, dan alat dicuci masuk locker.",
+                  extendedAbstract: "Melakukan inspeksi mandiri menyeluruh sebelum mengubah status kamar menjadi 'Clean/Inspected' di PMS."
+                }
+              ]
+            },
+            {
+              roleId: "hk-role-2",
+              roleName: "Public Area & Restroom Attendant",
+              zoneTitle: "Role Worksheet 2.2 — Pembersihan Lobi, Koridor, Lift, Poles Kayu/Logam & Toilet Umum",
+              toolsRequired: [
+                "HEPA Vacuum, Sapu & Pengki Lobi, Pel & Wringer Bucket, Papan 'Caution: Wet Floor'",
+                "Poles Kayu, Kondisioner Kulit, Metal Polish (Kuningan/Stainless), Pembersih Kaca & Log Inspeksi Restroom"
+              ],
+              writtenTasks: [
+                {
+                  id: "hk-w2",
+                  title: "Tugas Tertulis 2.2 — Urutan Pembersihan Area Publik & Standar Khusus Toilet Umum",
+                  prompt:
+                    "Tuliskan prinsip kerja pembersihan lobi/koridor ramai tamu dan aturan pemisahan alat toilet umum:",
+                  fields: [
+                    { key: "hk2_lobby", label: "1. Mengapa Dusting Dilakukan dari Atas ke Bawah (High-to-Low) & Penempatan Wet Floor Sign:", placeholder: "Jelaskan arah jatuhnya debu dan pencegahan terpeleset..." },
+                    { key: "hk2_restroom", label: "2. Aturan Pemisahan Alat Toilet Umum & Pencatatan Kartu Inspeksi Tiap Jam:", placeholder: "Jelaskan larangan membawa alat toilet umum ke kamar tamu atau area F&B..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "hk-p2",
+                  taskName: "Praktik Fisik 2.2 — Perawatan Lobi, Lift & Sanitasi Toilet Umum",
+                  steps: [
+                    "Memasang papan 'Caution: Wet Floor', memilah sampah & asbak lobi, serta melakukan high-to-low dusting.",
+                    "Memoles meja kayu searah serat, merawat sofa kulit, mengilapkan logam lift/handrail, dan membersihkan kaca dengan pola S.",
+                    "Menyapu tepi lantai, HEPA vacuum karpet, mengepel marmer dari sudut terjauh ke pintu keluar, serta mensanitasi toilet umum dan mengisi log inspeksi."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "hk-ind-3",
+                  weight: 100,
+                  criterion: "Eksekusi Kebersihan Area Publik, Poles Permukaan, Keselamatan Lantai & Log Restroom",
+                  prestructural: "Mengepel tanpa papan peringatan lantai basah atau mencampur kain toilet umum dengan area lobi.",
+                  unistructural: "Menyapu dan mem-vacuum karpet namun melewatkan pemolesan handrail/tombol lift atau pengisian log toilet.",
+                  multistructural: "Menjalankan urutan pembersihan lobi dan toilet umum dengan hasil cukup bersih dan aman.",
+                  relational: "High-to-low dusting rapi, kayu/logam/kaca berkilau, lantai kering aman, alat toilet terpisah & log terisi.",
+                  extendedAbstract: "Menjaga estetika dan higienitas lobi/restroom tetap prima di tengah arus lalu lintas tamu puncak tanpa mengganggu tamu."
+                }
+              ]
+            },
+            {
+              roleId: "hk-role-3",
+              roleName: "Public Area Project Team & Biohazard Responder",
+              zoneTitle: "Role Worksheet 2.3 — Carpet Shampooing, Floor Polishing & Vomit / Biohazard Spill Kit",
+              toolsRequired: [
+                "Mesin Carpet Extractor/Shampooer, Rotary Floor Polisher/Burnisher, Air Mover (Blower) & Barikade Area",
+                "Vomit / Biohazard Spill Kit (Serbuk Solidifier, Sekop Sekali Pakai, Kantong Biohazard Ganda, Disinfektan/Bleach 1.000–5.000 PPM, APD Lengkap)"
+              ],
+              writtenTasks: [
+                {
+                  id: "hk-w3",
+                  title: "Tugas Tertulis 2.3 — Langkah Darurat Vomit/Biohazard Spill Kit (Pengendalian Norovirus)",
+                  prompt:
+                    "Skenario: Seorang penumpang/tamu muntah di koridor dek utama. Susun urutan tindakan isolasi, penggunaan serbuk solidifier, disinfeksi tingkat wabah (1.000–5.000 PPM), hingga pembuangan limbah biohazard:",
+                  fields: [
+                    { key: "hk3_vomit", label: "1. APD Wajib, Penggunaan Solidifier Powder & Waktu Kontak Disinfektan Biohazard:", placeholder: "Tuliskan urutan pemakaian APD, penyerapan cairan, dan dwell time 5-10 menit..." },
+                    { key: "hk3_project", label: "2. Pencegahan Karpet Terlalu Basah (Over-Wetting) Saat Carpet Extraction & Pengeringan:", placeholder: "Jelaskan pre-vacuum, ekstraksi terkontrol, dan penggunaan air mover..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "hk-p3",
+                  taskName: "Praktik Fisik 2.3 — Simulasi Penanganan Vomit Spill Kit & Pengoperasian Mesin Perawatan Lantai",
+                  steps: [
+                    "Mengenakan APD lengkap (sarung tangan, gown/apron, masker/pelindung mata), memasang barikade, menaburkan solidifier, menyerok ke kantong biohazard ganda, dan mendisinfeksi area dengan dwell time penuh.",
+                    "Mendemonstrasikan persiapan carpet extraction / floor polishing dengan barikade area, pengoperasian mesin aman, pengosongan tangki kotor, dan penyimpanan kabel/mesin di locker."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "hk-ind-4",
+                  weight: 100,
+                  criterion: "Prosedur Vomit/Biohazard Spill Kit & Pengoperasian Proyek Perawatan Karpet/Lantai",
+                  prestructural: "Membersihkan tumpahan muntah tanpa APD/solidifier atau mengoperasikan mesin lantai tanpa barikade keselamatan.",
+                  unistructural: "Memakai sarung tangan tetapi langsung mengepel tumpahan tanpa solidifier atau melewatkan dwell time.",
+                  multistructural: "Menjalankan langkah Vomit Kit dan mesin proyek secara berurutan dengan pengawasan instruktur.",
+                  relational: "APD & isolasi lengkap, solidifier & kantong biohazard tepat, dwell time penuh, dan mesin proyek terawat aman.",
+                  extendedAbstract: "Mampu memimpin respons cepat pengendalian infeksi GI/Norovirus di area publik tanpa menimbulkan kepanikan tamu."
+                }
+              ]
+            },
+            {
+              roleId: "hk-role-4",
+              roleName: "Laundry & Linen Master Attendant",
+              zoneTitle: "Role Worksheet 2.4 — Pemisahan Linen Kotor-Bersih, Disinfeksi Termal 71°C & Pressing Room",
+              toolsRequired: [
+                "Keranjang Linen Kotor Tertutup vs. Rak Linen Bersih, Mesin Cuci Komersial, Dryer & Mesin Press/Steam",
+                "Log Suhu Pencucian Termal (71°C / 160°F selama 25 Menit), Buku Rag-Out & Par-Stock Linen"
+              ],
+              writtenTasks: [
+                {
+                  id: "hk-w4",
+                  title: "Tugas Tertulis 2.4 — Parameter Disinfeksi Termal Laundry & Kontrol Par-Stock",
+                  prompt:
+                    "Tuliskan standar pemisahan jalur kotor-bersih, suhu pencucian disinfeksi termal VSP, dan pencatatan linen rusak (rag-out):",
+                  fields: [
+                    { key: "hk4_thermal", label: "1. Suhu & Durasi Disinfeksi Termal VSP (71°C / 160°F) serta Larangan Setrika di Kabin Kapal:", placeholder: "Jelaskan standar suhu cuci disinfeksi dan aturan keselamatan kebakaran SOLAS..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "hk-p4",
+                  taskName: "Praktik Fisik 2.4 — Penyortiran Linen Kotor, Siklus Cuci/Kering, Pembersihan Filter Lint & Pelipatan Par-Stock",
+                  steps: [
+                    "Menyortir linen kotor berdasarkan jenis kain & tingkat noda di zona kotor tanpa menyentuh meja pelipatan bersih.",
+                    "Menjalankan siklus cuci/kering sesuai formula kain, membersihkan saringan serat (lint filter) dryer untuk mencegah kebakaran, serta melipat dan menghitung par-stock bersih."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "hk-ind-5",
+                  weight: 100,
+                  criterion: "Pemisahan Jalur Kotor-Bersih, Siklus Termal/Filter Lint & Kerapian Par-Stock Linen",
+                  prestructural: "Mencampur kantong linen kotor dengan rak linen bersih atau membiarkan lint filter dryer tersumbat.",
+                  unistructural: "Menyortir linen dengan benar tetapi lupa membersihkan lint filter atau mencatat linen rusak (rag-out).",
+                  multistructural: "Menjalankan penyortiran, pencucian, dan pelipatan linen sesuai urutan standar.",
+                  relational: "Zero kontaminasi silang kotor-bersih, parameter suhu & filter lint terjaga, dan par-stock terlipat presisi.",
+                  extendedAbstract: "Mengoptimalkan rotasi par-stock kapal/hotel saat tingkat hunian 100% dengan zero keterlambatan distribusi."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "prac-fp",
+          code: "MOD-PRAC-03",
+          badge: "Food Product & Galley",
+          title: "Lembar Kerja Praktik Memasak 3 Menu Standar & Sanitasi Galley",
+          subtitle: "3 Role Worksheets: Cold-Chain Storekeeper, Station Cook (3 Resep Nyata) & Galley Steward USPH 100 PPM",
+          learningObjective:
+            "Peserta training mampu memverifikasi penerimaan bahan baku dengan termometer probe terkalibrasi, mengeksekusi praktik memasak fisik nyata untuk 3 menu standar internasional (Pan-Seared Herb Chicken Breast >=74°C, Grilled Atlantic Salmon Fillet >=63°C, dan Beef/Allergen-Free Isolation Dish), melakukan two-stage cooling, serta menutup sanitasi dapur dengan sistem USPH Red-Grey-White 100 PPM Bleach.",
+          roleWorksheets: [
+            {
+              roleId: "fp-role-1",
+              roleName: "Receiving & Cold-Chain Storekeeper",
+              zoneTitle: "Role Worksheet 3.1 — Kalibrasi Termometer Probe, Inspeksi Penerimaan & Penyimpanan Vertikal FIFO",
+              toolsRequired: [
+                "Termometer Probe Digital, Alkohol Swab, Gelas Es Air (Ice-Point Calibration 0°C / 32°F)",
+                "Label Tanggal FIFO, Rak Penyimpanan Chiller/Freezer & Timbangan Barang"
+              ],
+              writtenTasks: [
+                {
+                  id: "fp-w1",
+                  title: "Tugas Tertulis 3.1 — Hirarki Penyimpanan Vertikal Chiller & Batas Suhu Penerimaan",
+                  prompt:
+                    "Urutkan penempatan 5 kelompok bahan berikut di rak Walk-In Chiller dari rak paling atas (1) hingga rak paling bawah (5) berdasarkan suhu masak internalnya:",
+                  fields: [
+                    { key: "fp1_vertical", label: "1. Urutan Rak Atas ke Bawah (Salad Siap Santap, Ikan Segar 63°C, Daging Sapi Utuh 63°C, Daging Giling 68°C, Unggas Mentah 74°C):", placeholder: "Tuliskan urutan rak 1 sampai 5 beserta alasan pencegahan tetesan cairan mentah..." },
+                    { key: "fp1_reject", label: "2. Kriteria Penolakan Bahan Saat Receiving (Suhu Chilled >5°C, Kemasan Rusak, Bunga Es Freezer):", placeholder: "Tuliskan tindakan penolakan dan pencatatan di Receiving Log..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "fp-p1",
+                  taskName: "Praktik Fisik 3.1 — Kalibrasi Termometer 0°C, Cek Suhu Pengiriman & Penataan FIFO Chiller",
+                  steps: [
+                    "Mengkalibrasi termometer probe dalam campuran es dan air (0°C / 32°F) serta menyeka batang probe dengan alkohol swab sebelum dan sesudah pengukuran.",
+                    "Mengukur suhu inti bahan dingin (<=5°C) dan beku (<=-18°C), memberi label FIFO (tanggal terima & kedaluwarsa), dan menyusun sesuai hierarki vertikal."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "fp-ind-1",
+                  weight: 100,
+                  criterion: "Kalibrasi Probe, Inspeksi Suhu Receiving & Penataan Vertikal FIFO Chiller",
+                  prestructural: "Tidak menyeka termometer dengan alkohol atau menaruh ayam mentah di atas makanan siap santap.",
+                  unistructural: "Mengecek suhu bahan namun lupa menempel label FIFO atau belum mengkalibrasi probe.",
+                  multistructural: "Melakukan kalibrasi, pengecekan suhu, dan penataan rak chiller sesuai urutan dengan sedikit arahan.",
+                  relational: "Kalibrasi 0°C akurat, sanitasi probe disiplin, label FIFO lengkap, dan susunan vertikal chiller 100% aman.",
+                  extendedAbstract: "Mampu mengaudit stok gudang kering/dingin secara cepat dan mencegah pemborosan akibat bahan kedaluwarsa."
+                }
+              ]
+            },
+            {
+              roleId: "fp-role-2",
+              roleName: "Station Cook / Chef de Partie (Hot Line, Cold Line & Allergen Station)",
+              zoneTitle: "Role Worksheet 3.2 — Praktik Memasak Fisik Nyata 3 Menu Standar Galley & Hotel Bintang 5",
+              toolsRequired: [
+                "6-Color Cutting Boards (Merah, Kuning, Biru, Hijau, Putih, Ungu Alergen) & Pisau Chef Terpisah",
+                "Saute Pan, Grill Pan, Saucepan, Baking Tray, Oven/Kompor, Termometer Probe & Sendok Cicip Sekali Pakai",
+                "Bahan Menu 1: Dada Ayam 180g, Kaldu Ayam 200ml, Roux/Mentega, Lemon, Kentang Baby 150g, Wortel & Brokoli 120g",
+                "Bahan Menu 2: Fillet Salmon 180g, Garlic Herb Butter, Asparagus 100g, Kentang Mashed 150g",
+                "Bahan Menu 3 (Allergen-Free Purple Kit): Tenderloin Sapi / Ayam Iris 160g, Sayur Segar, Minyak Zaitun Murni (Tanpa Gluten/Dairy/Kacang)"
+              ],
+              writtenTasks: [
+                {
+                  id: "fp-w2",
+                  title: "Tugas Tertulis 3.2 — Kartu Kerja Memasak 3 Menu Standar & Target Suhu Inti HACCP",
+                  prompt:
+                    "Lengkapi spesifikasi teknis memasak 3 menu praktik di bawah ini sebelum menyalakan kompor:",
+                  fields: [
+                    { key: "fp2_menu1", label: "1. MENU 1 — Pan-Seared Herb Chicken Breast, Lemon Velouté & Vegetables (Warna Talenan & Suhu Inti):", placeholder: "Tuliskan talenan Kuning (ayam) & Hijau (sayur), serta suhu inti matang >=74°C / 165°F..." },
+                    { key: "fp2_menu2", label: "2. MENU 2 — Grilled Atlantic Salmon Fillet, Garlic Herb Butter & Asparagus (Warna Talenan & Suhu Inti):", placeholder: "Tuliskan talenan Biru (ikan) & suhu inti matang >=63°C / 145°F..." },
+                    { key: "fp2_menu3", label: "3. MENU 3 — Pesanan Bebas Alergen (Gluten/Dairy/Nut-Free) & Pendinginan Cepat 2-Tahap:", placeholder: "Tuliskan penggunaan talenan/wajan Ungu terisolasi & aturan pendinginan 2 jam ke 21°C lalu 4 jam ke 5°C..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "fp-p2",
+                  taskName: "Praktik Fisik 3.2 — Eksekusi Memasak Menu 1, Menu 2, Menu 3 (Allergen-Free) & Plating Higienis",
+                  steps: [
+                    "Memakai baju chef bersih, hairnet/topi penuh, kuku pendek tanpa perhiasan, dan mencuci tangan 20 detik sebelum memakai sarung tangan.",
+                    "Menyiapkan mise en place sayuran pada talenan Hijau, lalu protein pada talenan Kuning (Ayam), Biru (Salmon), dan Ungu (Menu Bebas Alergen) dengan pisau terpisah.",
+                    "Memasak Menu 1 (Ayam >=74°C), Menu 2 (Salmon >=63°C), dan Menu 3 (Allergen-Free terpisah); mencicipi saus dengan sendok sekali pakai (tidak mencelup ulang).",
+                    "Melakukan plating bersih dengan penjepit/sarung tangan bersih, mendokumentasikan suhu akhir, dan mendinginkan sisa makanan dalam wadah dangkal (shallow pan)."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "fp-ind-2",
+                  weight: 35,
+                  criterion: "Personal Hygiene Dapur, Cuci Tangan 20 Detik & Disiplin 6-Color Cutting Board",
+                  prestructural: "Rambut tidak tertutup penuh, memakai jam/cincin, atau memotong sayur dan protein mentah di satu talenan.",
+                  unistructural: "Memakai seragam bersih namun lupa mencuci tangan saat berganti sarung tangan.",
+                  multistructural: "Menggunakan warna talenan dan sarung tangan dengan benar namun penataan mise en place kurang rapi.",
+                  relational: "Grooming & cuci tangan 20 detik sempurna, disiplin 6 warna talenan/pisau, dan alur bersih-ke-kotor terjaga.",
+                  extendedAbstract: "Menata mise en place berkecepatan tinggi dengan standar audit USPH/VSP tanpa satu pun potensi kontaminasi silang."
+                },
+                {
+                  id: "fp-ind-3",
+                  weight: 40,
+                  criterion: "Teknik Memasak 3 Menu Standar, Verifikasi Suhu Inti Probe & Isolasi Alergen",
+                  prestructural: "Hasil masakan mentah/gosong, tidak mengecek suhu probe, atau terjadi kontak silang alergen (dairy/gluten).",
+                  unistructural: "Mampu memasak komponen sayur atau saus secara terpisah tetapi kematangan protein utama meleset.",
+                  multistructural: "Memasak seluruh komponen menu hingga matang dan mengecek suhu probe dengan sedikit pengingat.",
+                  relational: "Suhu inti terverifikasi (>=74°C ayam / >=63°C ikan), rasa/tekstur seimbang, dan menu alergen terisolasi 100%.",
+                  extendedAbstract: "Menghasilkan 3 hidangan berkualitas fine-dining/galley kapal pesiar secara simultan dengan kontrol porsi dan zero-waste."
+                },
+                {
+                  id: "fp-ind-4",
+                  weight: 25,
+                  criterion: "Plating Higienis, Clean-As-You-Go & Pendinginan Cepat 2-Tahap",
+                  prestructural: "Tepi piring kotor terkena saus, menyentuh makanan matang dengan tangan telanjang, atau membiarkan sisa panas di suhu ruang.",
+                  unistructural: "Plating cukup bersih namun meja kerja menumpuk alat kotor selama proses memasak.",
+                  multistructural: "Menyajikan porsi sesuai standar dan mendinginkan sisa bahan dalam wadah dangkal dengan arahan.",
+                  relational: "Plating estetis higienis dengan penjepit, clean-as-you-go disiplin, dan cooling 2-tahap berlabel FIFO.",
+                  extendedAbstract: "Mengatur tempo produksi multi-pesanan dengan tenang dan menjaga station tetap kering serta siap inspeksi."
+                }
+              ]
+            },
+            {
+              roleId: "fp-role-3",
+              roleName: "Galley Steward & Sanitation Officer",
+              zoneTitle: "Role Worksheet 3.3 — Sistem 3 Ember USPH (100 PPM Bleach), Dish Machine >=82°C & Limbah MARPOL",
+              toolsRequired: [
+                "3 Ember USPH: RED Bucket (Wash), GREY Bucket (Rinse), WHITE Bucket (Sanitize 100 PPM Chlorine Bleach) + Strip Uji Klorin",
+                "Mesin Pencuci Piring Komersial (>=82°C / 180°F Final Rinse), Bak 3-Kompartemen & Sikat Drainase"
+              ],
+              writtenTasks: [
+                {
+                  id: "fp-w3",
+                  title: "Tugas Tertulis 3.3 — Parameter Sanitasi Warewashing & Pengelolaan Limbah MARPOL Annex V",
+                  prompt:
+                    "Lengkapi standar sanitasi akhir dapur kapal pesiar dan hotel berikut:",
+                  fields: [
+                    { key: "fp3_dish", label: "1. Suhu Bilas Akhir Mesin Dishwashing (>=82°C / 180°F) & Konsentrasi Klorin Ember WHITE (100 PPM):", placeholder: "Tuliskan alasan suhu tinggi dan cara pengujian strip klorin..." },
+                    { key: "fp3_marpol", label: "2. Pemilahan Limbah Galley (Minyak Jelantah, Sampah Organik Pulper <=25mm, Plastik/Kaca):", placeholder: "Jelaskan larangan pembuangan plastik ke laut sesuai MARPOL Annex V..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "fp-p3",
+                  taskName: "Praktik Fisik 3.3 — Sanitasi Meja Kerja USPH Red-Grey-White (100 PPM), Scupper Lantai & Pengembalian Pisau",
+                  steps: [
+                    "Membersihkan meja persiapan, talenan, dan mesin pemotong dengan urutan RED (detergen hangat), GREY (bilas air bersih), dan WHITE (sanitasi 100 PPM klorin teruji strip, dibiarkan mengering alami).",
+                    "Memeriksa suhu bilas akhir mesin pencuci piring, membersihkan saringan saluran lantai (scupper), membuang limbah terpilah, dan mengunci pisau/alat di locker."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "fp-ind-5",
+                  weight: 100,
+                  criterion: "Eksekusi Sanitasi USPH Red-Grey-White (100 PPM), Warewashing & Kebersihan Lantai/Locker",
+                  prestructural: "Melewatkan ember bilas GREY, tidak menguji 100 PPM dengan strip, atau membiarkan saluran lantai tersumbat sisa makanan.",
+                  unistructural: "Mencuci peralatan masak dengan sabun tetapi belum memverifikasi konsentrasi sanitizer atau suhu bilas mesin.",
+                  multistructural: "Menjalankan rangkaian sanitasi meja, lantai, dan pembuangan sampah sesuai urutan dasar.",
+                  relational: "Urutan Red-Grey-White 100 PPM teruji strip, air-dry sempurna, scupper bersih, limbah terpilah & alat masuk locker.",
+                  extendedAbstract: "Menyiapkan seluruh log sanitasi dan kebersihan galley sehingga lulus inspeksi mendadak USPH/VSP tanpa catatan."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "prac-fs",
+          code: "MOD-PRAC-04",
+          badge: "Food Service & Dining",
+          title: "Lembar Kerja Praktik Pelayanan Restoran, Lido Buffet & Banquet",
+          subtitle: "3 Role Worksheets: Dining Room Waiter, Lido Buffet Attendant & Banquet/In-Room Dining (IRD)",
+          learningObjective:
+            "Peserta training mampu memoles peralatan makan tanpa menyentuh area kontak mulut, menata meja makan standar formal/kasual, mencatat pesanan & alergi secara akurat, membawa non-slip tray seimbang, menjaga higienitas buffet (rotasi penjepit 30 menit & Zero Re-Service), serta mengeksekusi pelayanan Banquet (BEO) dan In-Room Dining tanpa menghalangi jalur evakuasi SOLAS.",
+          roleWorksheets: [
+            {
+              roleId: "fs-role-1",
+              roleName: "Dining Room Waiter / Restaurant Server",
+              zoneTitle: "Role Worksheet 4.1 — Polishing Tableware, Table Set-Up, Order Alergi & Non-Slip Tray",
+              toolsRequired: [
+                "Non-Slip Service Tray, Kain Poles & Napkin, Dinner Plate, B&B Plate, Flatware, Water Goblet & Wine Glass",
+                "Crumber, Buku Menu, Pulpen Tersanitasi & Kartu Penanda Alergi"
+              ],
+              writtenTasks: [
+                {
+                  id: "fs-w1",
+                  title: "Tugas Tertulis 4.1 — Tata Letak Cover Setting & Alur Komunikasi Alergi ke Dapur",
+                  prompt:
+                    "Lengkapi standar penataan meja makan dan protokol pelayanan tamu alergi:",
+                  fields: [
+                    { key: "fs1_setup", label: "1. Posisi Penempatan Dinner Fork, Dinner Knife, Soup Spoon, B&B Plate & Water Goblet:", placeholder: "Tuliskan posisi kiri, kanan, dan kanan atas dari piring utama..." },
+                    { key: "fs1_allergy", label: "2. Tiga Langkah Wajib Saat Tamu Menginformasikan Alergi Kacang/Seafood:", placeholder: "Tuliskan pencatatan POS, konfirmasi lisan ke Chef/Expediter, & verifikasi piring sebelum disajikan..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "fs-p1",
+                  taskName: "Praktik Fisik 4.1 — Polishing Higienis, Table Set-Up Simetris, Carrying Tray & Clearing",
+                  steps: [
+                    "Cuci tangan 20 detik, memoles peralatan makan dan gelas menggunakan kain bersih tanpa menyentuh bibir gelas atau mata sendok/garpu.",
+                    "Menata meja makan simetris berjarak 2,5 cm (1 inci) dari tepi meja, menyambut tamu, mencatat pesanan & alergi dengan repeat order.",
+                    "Membawa non-slip tray seimbang, menyajikan makanan dengan tenang, melakukan crumbing, dan mengangkat piring kotor (clearing) tanpa menyilang di depan tamu."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "fs-ind-1",
+                  weight: 50,
+                  criterion: "Polishing Higienis, Presisi Table Set-Up & Komunikasi Pesanan/Alergi",
+                  prestructural: "Menyentuh bibir gelas dengan tangan telanjang atau lupa mencatat alergi tamu.",
+                  unistructural: "Peralatan bersih namun susunan meja tidak simetris atau lupa melakukan repeat order.",
+                  multistructural: "Menata meja dan mencatat pesanan/alergi sesuai urutan dengan sedikit koreksi posisi.",
+                  relational: "Polishing berkilau bebas sidik jari, table set-up presisi, dan komunikasi alergi 100% akurat ke dapur.",
+                  extendedAbstract: "Memberikan rekomendasi menu dan pairing yang elegan serta mempersonalisasi pengalaman tamu VIP."
+                },
+                {
+                  id: "fs-ind-2",
+                  weight: 50,
+                  criterion: "Keseimbangan Non-Slip Tray, Pacing Penyajian, Crumbing & Clearing",
+                  prestructural: "Nampan miring berisiko tumpah atau menumpuk piring kotor secara berisik di depan tamu.",
+                  unistructural: "Membawa nampan cukup aman tetapi pacing antar-hidangan atau teknik clearing masih kaku.",
+                  multistructural: "Menjalankan penyajian, crumbing, dan clearing sesuai urutan meja dengan bimbingan ringan.",
+                  relational: "Keseimbangan nampan mantap, penyajian & clearing senyap, serta pacing hidangan serempak satu meja.",
+                  extendedAbstract: "Mengelola pelayanan multi-meja saat jam sibuk dengan tenang, ramah, dan responsif terhadap setiap detail."
+                }
+              ]
+            },
+            {
+              roleId: "fs-role-2",
+              roleName: "Lido Buffet / Casual Dining Attendant",
+              zoneTitle: "Role Worksheet 4.2 — Higienitas Buffet, Rotasi Penjepit 30 Menit & Prinsip Zero Re-Service",
+              toolsRequired: [
+                "Chafing Dish & Cold Well, Sneeze Guard, Penjepit (Tongs) Cadangan Tersanitasi & Termometer Makanan",
+                "3 Ember USPH (RED Wash, GREY Rinse, WHITE Sanitize 100 PPM) & Papan Wet Floor"
+              ],
+              writtenTasks: [
+                {
+                  id: "fs-w2",
+                  title: "Tugas Tertulis 4.2 — Pengendalian Kontaminasi Buffet & Larangan Re-Service",
+                  prompt:
+                    "Skenario: Penjepit salad jatuh ke lantai saat jam makan siang ramai, dan terdapat keranjang roti terbuka yang tersisa di meja tamu yang baru selesai makan. Tuliskan prosedur wajibnya:",
+                  fields: [
+                    { key: "fs2_buffet", label: "1. Penanganan Penjepit Jatuh, Rotasi Penjepit Tiap 30 Menit & Batas Suhu Buffet:", placeholder: "Jelaskan penggantian instan, posisi gagang penjepit keluar, & suhu panas >=60°C / dingin <=5°C..." },
+                    { key: "fs2_reuse", label: "2. Penerapan Prinsip Zero Re-Service pada Roti/Mentega/Bumbu Terbuka:", placeholder: "Jelaskan mengapa makanan terbuka wajib dibuang dan meja disanitasi..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "fs-p2",
+                  taskName: "Praktik Fisik 4.2 — Pengawasan Sneeze Guard, Rotasi Penjepit & Sanitasi Stasiun Buffet",
+                  steps: [
+                    "Memeriksa kebersihan kaca sneeze guard, memastikan gagang penjepit menghadap keluar, dan mengganti utensil kotor/jatuh seketika.",
+                    "Menerapkan Zero Re-Service pada makanan terbuka meja tamu, membersihkan stasiun dengan USPH Red-Grey-White 100 PPM, dan menyimpan alat di locker."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "fs-ind-3",
+                  weight: 100,
+                  criterion: "Higienitas Buffet, Rotasi Penjepit 30 Menit, Zero Re-Service & Reset USPH",
+                  prestructural: "Menyajikan ulang roti/mentega terbuka atau membiarkan penjepit kotor tetap berada di wadah makanan.",
+                  unistructural: "Membersihkan meja tamu tetapi lupa mengganti penjepit buffet atau memeriksa kaca sneeze guard.",
+                  multistructural: "Menjaga kerapian buffet, membuang sisa makanan terbuka, dan mereset meja sesuai urutan.",
+                  relational: "Patuh 100% pada Zero Re-Service, rotasi penjepit disiplin, suhu buffet terjaga, dan sanitasi USPH tuntas.",
+                  extendedAbstract: "Mengantisipasi kepadatan antrean buffet dengan pengisian ulang higienis (ganti pan baru, bukan menuang di atas pan lama)."
+                }
+              ]
+            },
+            {
+              roleId: "fs-role-3",
+              roleName: "Banquet Captain & In-Room Dining (IRD) Attendant",
+              zoneTitle: "Role Worksheet 4.3 — Eksekusi Banquet Event Order (BEO), Hot-Box & Room Service Koridor Aman",
+              toolsRequired: [
+                "Dokumen Banquet Event Order (BEO), Hot-Box Pemanas (>=60°C), Trolley IRD & Tutup Makanan (Cloche)"
+              ],
+              writtenTasks: [
+                {
+                  id: "fs-w3",
+                  title: "Tugas Tertulis 4.3 — Koordinasi BEO Gala Dinner & Keselamatan Koridor SOLAS pada IRD",
+                  prompt:
+                    "Tuliskan langkah pemeriksaan BEO sebelum acara dimulai serta aturan pengantaran/pengambilan nampan Room Service (IRD) di koridor kabin/kamar:",
+                  fields: [
+                    { key: "fs3_beo", label: "1. Verifikasi BEO (Jumlah Tamu, Tata Meja, Menu Alergi & Jadwal Penyajian Serentak):", placeholder: "Tuliskan poin pengecekan BEO bersama Kitchen dan Banquet team..." },
+                    { key: "fs3_ird", label: "2. Aturan Ketuk Pintu IRD, Penutup Makanan & Larangan Menumpuk Nampan Kotor di Koridor:", placeholder: "Jelaskan keselamatan jalur evakuasi SOLAS dan hygiene koridor..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "fs-p3",
+                  taskName: "Praktik Fisik 4.3 — Persiapan Set-Up BEO, Simulasi Pengantaran IRD & Clearance Koridor",
+                  steps: [
+                    "Memeriksa kelengkapan jumlah kursi, peralatan makan, dan penanda tamu VIP/alergi sesuai lembar BEO.",
+                    "Menyiapkan nampan IRD tertutup rapat, mengetuk pintu 3x ('In-Room Dining'), menata hidangan rapi, dan segera mengangkat nampan kotor agar koridor tetap bebas hambatan."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "fs-ind-4",
+                  weight: 100,
+                  criterion: "Akurasi Pelaksanaan BEO, Higienitas Pengantaran IRD & Kebersihan Koridor Evakuasi",
+                  prestructural: "Set-up meleset dari BEO atau meninggalkan trolley/nampan kotor menghalangi koridor dan pintu tahan api.",
+                  unistructural: "Mengantar pesanan IRD dengan makanan tertutup tetapi lupa mengonfirmasi kelengkapan bumbu/alat makan.",
+                  multistructural: "Menjalankan set-up BEO dan layanan IRD sesuai urutan dengan pengawasan ringan.",
+                  relational: "Set-up BEO 100% sesuai spesifikasi, pengantaran IRD sopan/higienis, dan koridor selalu bersih bebas hambatan.",
+                  extendedAbstract: "Mampu mengoordinasikan penyajian serentak (synchronized service) pada jamuan gala dengan presisi waktu tinggi."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "prac-bs",
+          code: "MOD-PRAC-05",
+          badge: "Beverage & Coffee",
+          title: "Lembar Kerja Praktik Bar Mixology, Coffee Calibration & Wine",
+          subtitle: "3 Role Worksheets: Bartender & Pool-Deck Bar, Specialty Barista & Wine Steward / Sommelier",
+          learningObjective:
+            "Peserta training mampu meracik koktail/mocktail menggunakan jigger sesuai resep standar, menjaga kebersihan es batu dengan scoop di luar wadah, menggunakan gelas shatterproof Tritan di pool deck, mempraktikkan penolakan layanan alkohol secara etis, mengkalibrasi ekstraksi espresso (18g -> 36g dalam 27–30 detik) & steaming susu, serta melaksanakan layanan wine profesional dan closing sanitasi bar.",
+          roleWorksheets: [
+            {
+              roleId: "bs-role-1",
+              roleName: "Bartender & Pool-Deck Bar Server",
+              zoneTitle: "Role Worksheet 5.1 — Jiggering Resep, Kebersihan Es, Gelas Shatterproof & Responsible Alcohol Service",
+              toolsRequired: [
+                "Jigger Takar (30ml/15ml), Boston Shaker, Strainer, Bar Spoon, Muddler & Penjepit Garnish",
+                "Ice Scoop & External Scoop Holder, Gelas Shatterproof Tritan (Pool Deck) & 3 Ember USPH (100 PPM)"
+              ],
+              writtenTasks: [
+                {
+                  id: "bs-w1",
+                  title: "Tugas Tertulis 5.1 — Responsible Alcohol Service & Keselamatan Area Pool Deck",
+                  prompt:
+                    "Skenario: Seorang tamu di bar lounge menunjukkan tanda mabuk berat (bicara melantur, kehilangan keseimbangan) dan memesan double whisky lagi. Susun dialog penolakan yang sopan namun tegas serta aturan gelas & es batu:",
+                  fields: [
+                    { key: "bs1_refusal", label: "1. Skrip Penolakan Layanan Alkohol Secara Tenang, Tawaran Air/Mocktail & Eskalasi:", placeholder: "Tuliskan kalimat sopan tanpa mempermalukan tamu & pelaporan ke supervisor..." },
+                    { key: "bs1_ice_glass", label: "2. Aturan Penyimpanan Ice Scoop (External Holder) & Penggunaan Gelas Shatterproof Tritan:", placeholder: "Jelaskan pencegahan kontaminasi es dan bahaya pecahan kaca di dek kolam..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "bs-p1",
+                  taskName: "Praktik Fisik 5.1 — Peracikan Minuman Terukur (Jigger), Simulasi Penolakan Alkohol & Closing Bar USPH",
+                  steps: [
+                    "Mengambil es batu memakai scoop dari external holder tanpa menyentuh es atau bibir gelas; menakar bahan dengan jigger sesuai resep dan memasang garnish memakai penjepit.",
+                    "Mempraktikkan roleplay penolakan pesanan alkohol tamu yang sudah mabuk secara empatik sambil menawarkan air mineral.",
+                    "Melakukan closing bar: merendam nozzle soda, mencuci-membilas-mensanitasi meja bar & blender dengan USPH Red-Grey-White 100 PPM, dan menyimpan alat di locker."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "bs-ind-1",
+                  weight: 50,
+                  criterion: "Akurasi Jiggering, Kebersihan Es/Garnish & Penggunaan Gelas Shatterproof Pool Deck",
+                  prestructural: "Menuang bebas tanpa takaran, meletakkan scoop di dalam es, atau mengirim gelas kaca ke pool deck.",
+                  unistructural: "Menggunakan jigger namun menyentuh garnish atau bibir gelas dengan tangan telanjang.",
+                  multistructural: "Meracik minuman terukur dan menjaga kebersihan es/garnish sesuai urutan standar.",
+                  relational: "Takaran jigger 100% presisi, scoop selalu di external holder, garnish pakai penjepit, dan gelas Tritan dipakai di dek.",
+                  extendedAbstract: "Menjaga kecepatan penyajian tinggi saat jam sibuk dengan presentasi koktail/mocktail elegan dan zero spillage."
+                },
+                {
+                  id: "bs-ind-2",
+                  weight: 50,
+                  criterion: "Responsible Alcohol Service & Closing Sanitasi Bar (Nozzle & USPH 100 PPM)",
+                  prestructural: "Tetap melayani alkohol kepada tamu mabuk berat atau meninggalkan bar lengket tanpa sanitasi akhir.",
+                  unistructural: "Menolak layanan alkohol tetapi dengan nada konfrontatif atau lupa merendam nozzle soda saat closing.",
+                  multistructural: "Menerapkan penolakan alkohol secara sopan dan melakukan closing bar sesuai daftar tugas.",
+                  relational: "Penolakan alkohol tenang, tegas, menawarkan alternatif non-alkohol, serta sanitasi closing & nozzle tuntas.",
+                  extendedAbstract: "Meredakan potensi konflik tamu secara diplomatis dan menyiapkan seluruh stok/log bar untuk shift berikutnya."
+                }
+              ]
+            },
+            {
+              roleId: "bs-role-2",
+              roleName: "Specialty Barista",
+              zoneTitle: "Role Worksheet 5.2 — Kalibrasi Espresso (18g -> 36g / 27–30s), Microfoam Milk & Backflushing",
+              toolsRequired: [
+                "Mesin Espresso, Burr Grinder, Tamper, Timbangan Digital Barista, Pitcher Susu & Termometer",
+                "Kain Khusus Steam Wand, Kuas Grinder & Bubuk Pembersih Backflush"
+              ],
+              writtenTasks: [
+                {
+                  id: "bs-w2",
+                  title: "Tugas Tertulis 5.2 — Troubleshooting Kalibrasi Grinder & Pembersihan Mesin Espresso",
+                  prompt:
+                    "Skenario: Pada pembukaan kafe pagi, ekstraksi double espresso (dose 18g -> yield 36g) keluar terlalu cepat dalam 16 detik dengan rasa asam tajam (under-extracted). Jelaskan langkah penyesuaian dan perawatan akhir shift:",
+                  fields: [
+                    { key: "bs2_dial", label: "1. Penyesuaian Ukuran Gilingan (Grind Size) & Target Waktu Ekstraksi Ideal (27–30 Detik):", placeholder: "Jelaskan pengaturan grind lebih halus (finer) dan pemeriksaan tamping..." },
+                    { key: "bs2_clean", label: "2. Prosedur Purge & Lap Steam Wand Setiap Pakai serta Backflushing Group Head:", placeholder: "Tuliskan alasan pemisahan kain steam wand dan langkah backflush akhir shift..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "bs-p2",
+                  taskName: "Praktik Fisik 5.2 — Dial-In Espresso, Steaming Microfoam Susu & Backflush Akhir Shift",
+                  steps: [
+                    "Menimbang 18g bubuk kopi, melakukan tamping rata, dan mengekstraksi 36g espresso dalam rentang 27–30 detik.",
+                    "Melakukan steaming susu dingin hingga tekstur microfoam halus tanpa mendidih, lalu langsung mem-purge dan menyeka steam wand dengan kain khusus.",
+                    "Melakukan backflushing group head, membersihkan hopper grinder & drip tray, serta mensanitasi konter kafe."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "bs-ind-3",
+                  weight: 100,
+                  criterion: "Kalibrasi Espresso (27–30s), Steaming Microfoam, Kebersihan Steam Wand & Backflush",
+                  prestructural: "Tidak menimbang dosis, ekstraksi meleset tanpa koreksi, atau membiarkan susu mengering di steam wand.",
+                  unistructural: "Mampu membuat espresso atau steam susu terpisah namun belum seimbang suhu/tekstur dan lupa backflush.",
+                  multistructural: "Menjalankan kalibrasi, penyajian kopi, dan pembersihan mesin berurutan dengan sedikit koreksi.",
+                  relational: "Ekstraksi 27–30 detik seimbang, microfoam halus, steam wand bersih setiap pakai, dan backflush tuntas.",
+                  extendedAbstract: "Mampu mengkalibrasi ulang gilingan secara cepat saat perubahan kelembapan udara dan menyajikan latte art rapi."
+                }
+              ]
+            },
+            {
+              roleId: "bs-role-3",
+              roleName: "Wine Steward / Sommelier",
+              zoneTitle: "Role Worksheet 5.3 — Kontrol Suhu Cellar, Pembukaan Botol Waiter's Corkscrew & Decanting",
+              toolsRequired: [
+                "Botol Wine Simulasi, Waiter's Corkscrew (Two-Step), Crystal Decanter, Ice Chiller Bucket & Napkin Sommelier"
+              ],
+              writtenTasks: [
+                {
+                  id: "bs-w3",
+                  title: "Tugas Tertulis 5.3 — Suhu Penyajian Wine & Etika Presentasi di Meja Tamu",
+                  prompt:
+                    "Tuliskan suhu penyajian ideal untuk Sparkling Wine, White/Rosé Wine, dan Full-Bodied Red Wine serta langkah pembukaan botol yang elegan:",
+                  fields: [
+                    { key: "bs3_temp", label: "1. Suhu Penyajian (Sparkling 6–8°C, White 8–12°C, Red 15–18°C) & Urutan Presentasi Label:", placeholder: "Tuliskan suhu saji, konfirmasi nama/tahun (vintage) botol ke tuan rumah, & cara menuang..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "bs-p3",
+                  taskName: "Praktik Fisik 5.3 — Presentasi Botol, Pemotongan Foil Rapi, Pembukaan Corkscrew & Tuang Terkontrol",
+                  steps: [
+                    "Mempresentasikan label botol menghadap tuan rumah meja dengan napkin terlipat rapi, memotong foil di bawah bibir botol, dan menarik gabus dengan 2-step corkscrew tanpa suara keras.",
+                    "Menuangkan sampel cicip kepada tuan rumah, lalu melayani tamu wanita/lansia terlebih dahulu sebelum tuan rumah, memutar botol di akhir tuangan agar tidak menetes."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "bs-ind-4",
+                  weight: 100,
+                  criterion: "Kontrol Suhu Wine, Teknik Waiter's Corkscrew & Etika Penyajian Meja",
+                  prestructural: "Membuka botol sambil diputar-putar, menyentuh bibir gelas tamu, atau menyajikan suhu keliru.",
+                  unistructural: "Membuka gabus dengan benar tetapi lupa mempresentasikan label botol atau meneteskan wine di taplak.",
+                  multistructural: "Menjalankan presentasi, pembukaan botol, dan penuangan wine sesuai urutan dasar.",
+                  relational: "Suhu wine presisi, pemotongan foil & pembukaan halus tanpa tetesan, serta urutan layanan tamu elegan.",
+                  extendedAbstract: "Mampu menjelaskan karakter anggur (tasting notes) dan melakukan decanting wine tua secara profesional."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "prac-si",
+          code: "MOD-PRAC-06",
+          badge: "Ship Info & Safety",
+          title: "Lembar Kerja Praktik Keselamatan Maritim, Kode Darurat & Inspeksi",
+          subtitle: "3 Role Worksheets: Vessel Familiarization & Fire Classes, Tim Alpha/Stretcher & Special Needs, Audit USPH/USCG",
+          learningObjective:
+            "Peserta training mampu menunjukkan orientasi kapal (Forward/Aft/Port/Starboard, 2 rute evakuasi, Muster Station), mematuhi larangan mengganjal Fire Screen Door, mencocokkan 5 Kelas Kebakaran (A, B, C, D, K/F) dengan APAR yang tepat, merespons Sinyal Darurat Umum (7 pendek + 1 panjang + Loudspeaker/PA) dan kode kapal (Alpha, Bravo, Charlie, Delta, Oscar), menjalankan tugas Tim Special Needs, Alpha & Stretcher, serta lulus simulasi inspeksi USPH dan US Coast Guard.",
+          roleWorksheets: [
+            {
+              roleId: "si-role-1",
+              roleName: "All Hospitality Crew (Safety & Vessel Familiarization)",
+              zoneTitle: "Role Worksheet 6.1 — Orientasi Kapal, Fire Screen Door & 5 Kelas Kebakaran (A, B, C, D, K/F)",
+              toolsRequired: [
+                "Peta Denah Dek Kapal (Deck Plan), Simulasi Fire Screen Door & Unit Simulasi APAR (Water, Foam, CO2, Dry Chemical, Wet Chemical Class K/F)"
+              ],
+              writtenTasks: [
+                {
+                  id: "si-w1",
+                  title: "Tugas Tertulis 6.1 — Pintu Tahan Api (Fire Screen Door) & Pencocokan 5 Kelas Kebakaran",
+                  prompt:
+                    "Lengkapi lembar keselamatan kebakaran kapal pesiar berikut sebelum simulasi praktik fisik:",
+                  fields: [
+                    { key: "si1_firedoor", label: "1. Fungsi Fire Screen Door & Alasan Keras Larangan Mengganjal Pintu dengan Trolley/Koper:", placeholder: "Jelaskan kompartemenisasi api & asap beracun serta pelepasan magnet otomatis saat alarm..." },
+                    { key: "si1_fireclass", label: "2. Pencocokan 5 Kelas Kebakaran (Class A, B, C, D, K/F) dengan Jenis Api & APAR yang Tepat:", placeholder: "Tuliskan A (kayu/linen), B (cairan mudah terbakar), C (listrik), D (logam), K/F (minyak goreng dapur)..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "si-p1",
+                  taskName: "Praktik Fisik 6.1 — Penelusuran 2 Rute Evakuasi, Cek Fire Screen Door & Simulasi APAR (PASS)",
+                  steps: [
+                    "Menunjukkan arah Forward/Aft/Port/Starboard, lokasi Muster Station, dan menelusuri 2 rute evakuasi (utama & alternatif) dari area kerja.",
+                    "Memastikan Fire Screen Door tidak diganjal dan dapat menutup rapat secara otomatis.",
+                    "Memilih APAR yang tepat untuk kebakaran minyak penggorengan (Class K/F Wet Chemical) vs. panel listrik (CO2/Dry Chemical) dan memperagakan teknik PASS (Pull, Aim, Squeeze, Sweep)."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "si-ind-1",
+                  weight: 50,
+                  criterion: "Vessel Familiarization, Penguasaan 2 Rute Evakuasi & Disiplin Fire Screen Door",
+                  prestructural: "Tidak hafal rute evakuasi/muster station atau mengganjal pintu tahan api dengan trolley.",
+                  unistructural: "Mengetahui satu jalur keluar utama namun bingung mencari jalur alternatif saat jalur utama diblokir.",
+                  multistructural: "Menunjukkan arah kapal, muster station, dan 2 rute evakuasi dengan sedikit bantuan peta dek.",
+                  relational: "Menguasai orientasi kapal, 2 rute evakuasi penuh, dan menjaga pintu tahan api bebas hambatan 100%.",
+                  extendedAbstract: "Mampu memandu kelompok tamu dalam simulasi koridor gelap/berasap menuju muster station secara tenang."
+                },
+                {
+                  id: "si-ind-2",
+                  weight: 50,
+                  criterion: "Pemilihan APAR Berdasarkan Kelas Kebakaran (A, B, C, D, K/F) & Teknik PASS",
+                  prestructural: "Memilih APAR berbahan air untuk kebakaran minyak goreng (Class K/F) atau listrik (Class C).",
+                  unistructural: "Menyebutkan jenis APAR yang tepat secara lisan tetapi keliru urutan langkah PASS.",
+                  multistructural: "Memilih APAR sesuai kelas kebakaran dan memperagakan teknik PASS dengan urutan dasar.",
+                  relational: "Tepat 100% mencocokkan Kelas A, B, C, D, K/F dengan APAR yang sesuai serta memperagakan PASS aman.",
+                  extendedAbstract: "Mengintegrasikan pemadaman awal dengan penutupan pintu tahan api dan pelaporan cepat Code Bravo ke Bridge."
+                }
+              ]
+            },
+            {
+              roleId: "si-role-2",
+              roleName: "Emergency Response Support (Special Needs, Alpha & Stretcher Team)",
+              zoneTitle: "Role Worksheet 6.2 — Sinyal 7 Pendek + 1 Panjang + Loudspeaker, Special Needs & Tim Stretcher",
+              toolsRequired: [
+                "Rekaman Sinyal Darurat Umum (7 Short + 1 Long Blast) & Loudspeaker PA, Tandu Lipat (Stretcher), Kotak P3K & Kursi Roda Simulasi"
+              ],
+              writtenTasks: [
+                {
+                  id: "si-w2",
+                  title: "Tugas Tertulis 6.2 — Arti Sinyal 7+1 & Loudspeaker serta Kode Darurat Kapal (Alpha–Oscar)",
+                  prompt:
+                    "Lengkapi protokol tanggap darurat saat alarm umum berbunyi atau kode darurat diumumkan melalui Loudspeaker:",
+                  fields: [
+                    { key: "si2_signal", label: "1. Arti Sinyal 7 Tiupan Pendek + 1 Tiupan Panjang + Pengumuman Loudspeaker (PA):", placeholder: "Jelaskan kewajiban menghentikan tugas, menyimak PA dari Bridge, & bergerak ke pos darurat..." },
+                    { key: "si2_teams", label: "2. Tugas Tim Special Needs Assistance serta Koordinasi Tim Alpha & Tim Stretcher:", placeholder: "Jelaskan bantuan tamu difabel/lansia & pembukaan jalur/lift khusus tandu medis..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "si-p2",
+                  taskName: "Praktik Fisik 6.2 — Simulasi Sinyal 7+1 & PA, Evakuasi Tamu Special Needs & Pembukaan Jalur Stretcher",
+                  steps: [
+                    "Saat sinyal 7 pendek + 1 panjang berbunyi, menghentikan tugas non-darurat, mendengarkan pengumuman Loudspeaker dengan tenang, dan mengarahkan tamu tanpa panik.",
+                    "Tim Special Needs mendampingi tamu berkebutuhan khusus/kursi roda menuju titik kumpul dengan aman.",
+                    "Tim Alpha/Stretcher dan kru koridor membuka jalur tercepat serta mengamankan lift medis agar tandu melintas tanpa hambatan."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "si-ind-3",
+                  weight: 100,
+                  criterion: "Respons Sinyal 7+1 & Loudspeaker, Pendampingan Special Needs & Jalur Tim Alpha/Stretcher",
+                  prestructural: "Mengabaikan sinyal 7+1 / pengumuman PA, panik, atau menghalangi jalur tandu Tim Alpha/Stretcher.",
+                  unistructural: "Mendengarkan pengumuman PA namun lupa memeriksa/membantu tamu berkebutuhan khusus di area tugasnya.",
+                  multistructural: "Menjalankan tugas sinyal 7+1, pendampingan tamu difabel, dan pembukaan jalur stretcher berurutan.",
+                  relational: "Respons instan & tenang terhadap 7+1 & PA, pendampingan special needs aman, serta jalur stretcher bersih.",
+                  extendedAbstract: "Menunjukkan kepemimpinan tenang dan koordinasi lintas tim tanpa celah dalam simulasi darurat bertekanan tinggi."
+                }
+              ]
+            },
+            {
+              roleId: "si-role-3",
+              roleName: "USPH / VSP & US Coast Guard Audit Readiness Officer",
+              zoneTitle: "Role Worksheet 6.3 — Simulasi Inspeksi Mendadak USPH/VSP & US Coast Guard",
+              toolsRequired: [
+                "Checklist Inspeksi Harian USPH/VSP & US Coast Guard, Log Suhu Chiller/Galley, Strip Klorin 100 PPM & Kunci Locker"
+              ],
+              writtenTasks: [
+                {
+                  id: "si-w3",
+                  title: "Tugas Tertulis 6.3 — Kesiapan Audit Harian Tanpa Staging (USPH & Coast Guard)",
+                  prompt:
+                    "Tuliskan 4 poin kritis yang selalu diperiksa oleh inspektur USPH/VSP dan US Coast Guard di area kerja hospitality:",
+                  fields: [
+                    { key: "si3_audit", label: "1. Verifikasi Log Suhu & PPM, Penyimpanan Bahan Kimia/Alat di Locker & Pengetahuan Keselamatan Kru:", placeholder: "Tuliskan standar kepatuhan harian yang wajib dijaga sebelum inspeksi mendadak..." }
+                  ]
+                }
+              ],
+              physicalTasks: [
+                {
+                  id: "si-p3",
+                  taskName: "Praktik Fisik 6.3 — Simulasi Wawancara Inspektur USPH/USCG & Pengecekan Lapangan",
+                  steps: [
+                    "Menunjukkan kelengkapan log suhu harian, pengujian larutan 100 PPM dengan test strip, dan locker peralatan/kimia yang rapi serta terkunci.",
+                    "Menjawab pertanyaan lisan inspektur simulasi mengenai muster station, 2 rute evakuasi, arti kode darurat, dan batas suhu/sanitasi dengan tepat."
+                  ]
+                }
+              ],
+              soloIndicators: [
+                {
+                  id: "si-ind-4",
+                  weight: 100,
+                  criterion: "Kesiapan Audit Harian USPH/VSP & US Coast Guard (Log, Test Strip, Locker & Wawancara)",
+                  prestructural: "Log suhu/sanitasi kosong, tidak tahu batas PPM, atau tidak mampu menjawab pertanyaan dasar inspektur.",
+                  unistructural: "Menjaga kebersihan area kerja namun ragu saat diminta menunjukkan bukti uji test strip atau kode darurat.",
+                  multistructural: "Menunjukkan log harian, pengujian sanitasi, dan jawaban inspeksi dengan sedikit pengingat.",
+                  relational: "Seluruh log suhu/PPM valid, alat tersimpan di locker, dan seluruh pertanyaan inspektur USPH/USCG dijawab akurat.",
+                  extendedAbstract: "Menjadikan standar USPH dan Coast Guard sebagai budaya kerja otomatis setiap hari tanpa menunggu jadwal inspeksi."
+                }
+              ]
+            }
+          ]
+        }
+      ];
+
+      // Helper untuk mengambil daftar seluruh indikator SOLO dalam 1 modul
+      function getModuleAllIndicators(mod) {
+        const list = [];
+        (mod.roleWorksheets || []).forEach(rw => {
+          (rw.soloIndicators || []).forEach(ind => {
+            list.push(Object.assign({}, ind, { roleName: rw.roleName }));
+          });
+        });
+        return list;
+      }
+
+      // =========================================================================
+      // 3. DIAGRAM & VISUAL SVG KHUSUS WORKBOOK PRAKTIK
+      // =========================================================================
+      function renderSoloPyramidSVG() {
+        return `
+          <svg viewBox="0 0 640 165" class="w-full h-36 sm:h-40 rounded-xl border border-gold-400/40 bg-white" role="img" aria-label="Diagram 5 Tingkat SOLO Taxonomy untuk Penilaian Praktik">
+            <rect width="640" height="165" fill="#FAF8F5"/>
+            <text x="20" y="24" fill="#0B192C" font-size="11.5" font-weight="bold">SKALA PENILAIAN PRAKTIK BERBASIS SOLO TAXONOMY (STRUCTURE OF OBSERVED LEARNING OUTCOME)</text>
+
+            <g transform="translate(18, 38)">
+              <rect x="0" y="0" width="114" height="112" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+              <text x="57" y="20" text-anchor="middle" fill="#991B1B" font-size="10" font-weight="bold">LEVEL 1 (20%)</text>
+              <text x="57" y="36" text-anchor="middle" fill="#0B192C" font-size="9.5" font-weight="bold">Prestructural</text>
+              <circle cx="57" cy="64" r="14" fill="none" stroke="#DC2626" stroke-width="2" stroke-dasharray="3 3"/>
+              <text x="57" y="92" text-anchor="middle" fill="#475569" font-size="8">Belum paham alur</text>
+              <text x="57" y="103" text-anchor="middle" fill="#475569" font-size="8">&amp; butuh arahan penuh</text>
+            </g>
+
+            <g transform="translate(141, 38)">
+              <rect x="0" y="0" width="114" height="112" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+              <text x="57" y="20" text-anchor="middle" fill="#92400E" font-size="10" font-weight="bold">LEVEL 2 (40%)</text>
+              <text x="57" y="36" text-anchor="middle" fill="#0B192C" font-size="9.5" font-weight="bold">Unistructural</text>
+              <circle cx="57" cy="64" r="8" fill="#D97706"/>
+              <text x="57" y="92" text-anchor="middle" fill="#475569" font-size="8">1 aspek terpisah</text>
+              <text x="57" y="103" text-anchor="middle" fill="#475569" font-size="8">belum terhubung</text>
+            </g>
+
+            <g transform="translate(264, 38)">
+              <rect x="0" y="0" width="114" height="112" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+              <text x="57" y="20" text-anchor="middle" fill="#075985" font-size="10" font-weight="bold">LEVEL 3 (60%)</text>
+              <text x="57" y="36" text-anchor="middle" fill="#0B192C" font-size="9.5" font-weight="bold">Multistructural</text>
+              <circle cx="38" cy="64" r="6" fill="#0284C7"/>
+              <circle cx="57" cy="64" r="6" fill="#0284C7"/>
+              <circle cx="76" cy="64" r="6" fill="#0284C7"/>
+              <text x="57" y="92" text-anchor="middle" fill="#475569" font-size="8">Beberapa langkah</text>
+              <text x="57" y="103" text-anchor="middle" fill="#475569" font-size="8">berurutan dasar</text>
+            </g>
+
+            <g transform="translate(387, 38)">
+              <rect x="0" y="0" width="114" height="112" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+              <text x="57" y="20" text-anchor="middle" fill="#14532D" font-size="10" font-weight="bold">LEVEL 4 (80%)</text>
+              <text x="57" y="36" text-anchor="middle" fill="#0B192C" font-size="9.5" font-weight="bold">Relational</text>
+              <line x1="38" y1="64" x2="76" y2="64" stroke="#16A34A" stroke-width="2.5"/>
+              <circle cx="38" cy="64" r="6" fill="#16A34A"/>
+              <circle cx="57" cy="64" r="6" fill="#16A34A"/>
+              <circle cx="76" cy="64" r="6" fill="#16A34A"/>
+              <text x="57" y="92" text-anchor="middle" fill="#14532D" font-size="8" font-weight="bold">STANDAR KOMPETEN</text>
+              <text x="57" y="103" text-anchor="middle" fill="#475569" font-size="8">Terintegrasi &amp; higienis</text>
+            </g>
+
+            <g transform="translate(510, 38)">
+              <rect x="0" y="0" width="112" height="112" rx="8" fill="#0B192C" stroke="#C5A059" stroke-width="2"/>
+              <text x="56" y="20" text-anchor="middle" fill="#DEC082" font-size="10" font-weight="bold">LEVEL 5 (100%)</text>
+              <text x="56" y="36" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="bold">Extended Abstract</text>
+              <polygon points="56,50 61,61 73,61 63,68 67,79 56,72 45,79 49,68 39,61 51,61" fill="#DEC082"/>
+              <text x="56" y="92" text-anchor="middle" fill="#DEC082" font-size="8" font-weight="bold">MASTERY / UNGGUL</text>
+              <text x="56" y="103" text-anchor="middle" fill="#CBD5E1" font-size="8">Mandiri &amp; problem solver</text>
+            </g>
+          </svg>
+        `;
+      }
+
+      function renderModulePracticeBannerSVG(moduleId) {
+        const themes = {
+          "prac-fo": {
+            title: "WORKSHEET PRAKTIK FRONT OFFICE & PURSER (3 ROLES)",
+            sub: "Purser Embarkation • Front Desk L.E.A.R.N. • Bell Trolley & Night Audit",
+            accent: "#38BDF8"
+          },
+          "prac-hk": {
+            title: "WORKSHEET PRAKTIK KEBERSIHAN & LAUNDRY (4 ROLES)",
+            sub: "USPH Red-Grey-White 100 PPM • Making Bed • Vomit Spill Kit • Laundry 71°C",
+            accent: "#34D399"
+          },
+          "prac-fp": {
+            title: "WORKSHEET PRAKTIK MEMASAK 3 MENU & GALLEY (3 ROLES)",
+            sub: "Cold-Chain FIFO • Chicken >=74°C & Salmon >=63°C • Purple Allergen & 100 PPM",
+            accent: "#FBBF24"
+          },
+          "prac-fs": {
+            title: "WORKSHEET PRAKTIK FOOD SERVICE & BUFFET (3 ROLES)",
+            sub: "Table Set-Up & Alergi • Buffet Tongs 30-Min & Zero Re-Service • BEO & IRD",
+            accent: "#F472B6"
+          },
+          "prac-bs": {
+            title: "WORKSHEET PRAKTIK BAR, ESPRESSO & SOMMELIER (3 ROLES)",
+            sub: "Jiggering & Tritan Pool • Espresso 18g->36g (27-30s) • Wine Corkscrew",
+            accent: "#A78BFA"
+          },
+          "prac-si": {
+            title: "WORKSHEET PRAKTIK MARITIME SAFETY & INSPEKSI (3 ROLES)",
+            sub: "Fire Door & APAR A/B/C/D/K • Sinyal 7+1 & PA • Alpha/Stretcher & USPH/USCG",
+            accent: "#F87171"
+          }
+        };
+        const t = themes[moduleId] || themes["prac-fo"];
+        return `
+          <svg viewBox="0 0 640 116" class="w-full h-24 sm:h-28 rounded-xl border border-gold-400/35 bg-navy-950" role="img" aria-label="${escapeHTML(t.title)}">
+            <rect width="640" height="116" fill="#0B192C"/>
+            <rect x="14" y="12" width="612" height="92" rx="10" fill="#13294B" stroke="${t.accent}" stroke-width="2"/>
+            <circle cx="56" cy="58" r="24" fill="#0B192C" stroke="#DEC082" stroke-width="2"/>
+            <text x="56" y="63" text-anchor="middle" fill="#DEC082" font-size="13" font-weight="bold">SOLO</text>
+            <text x="96" y="48" fill="#FFFFFF" font-size="13.5" font-weight="bold">${escapeHTML(t.title)}</text>
+            <text x="96" y="70" fill="${t.accent}" font-size="11" font-weight="bold">${escapeHTML(t.sub)}</text>
+            <text x="96" y="90" fill="#CBD5E1" font-size="9.5">LPK Delfi Wonosobo - Hospitality Academy — Bersama BP3MI Wonosobo • By ${AUTHOR_NAME}</text>
+          </svg>
+        `;
+      }
+
+      // =========================================================================
+      // 4. STATE MANAGEMENT & PERSISTENCE (MULTI-TRAINEE ROSTER + EXPORT/IMPORT)
+      // =========================================================================
+      function createBlankTrainee(index = 1) {
+        const padded = String(index).padStart(3, "0");
+        const today = new Date().toISOString().slice(0, 10);
+        return {
+          id: `trainee-${Date.now()}-${index}`,
+          fullName: index === 1 ? "Ahmad Rizky Pratama" : `Peserta Training #${index}`,
+          traineeIdNumber: `LPK-DLF-2026-${padded}`,
+          nationalIdOrPassport: index === 1 ? "3307091504010002 / C8829104" : "",
+          batch: "Batch VII - Cruise & Global Hotel",
+          targetSector: "Cruise Line (Kapal Pesiar Internasional)",
+          targetRole: "All-Round Hospitality Trainee",
+          instructorName: AUTHOR_NAME,
+          assessorRegNumber: "MET-ASESOR-DLF-001",
+          practiceDate: today,
+          writtenResponses: {},
+          physicalChecks: {},
+          soloScores: {},
+          assessorNotes: {}
+        };
+      }
+
+      function createDefaultState() {
+        const firstTrainee = createBlankTrainee(1);
+        return {
+          view: "dashboard", // 'dashboard' | 'worksheet' | 'report'
+          activeModuleId: PRACTICAL_MODULES[0].id,
+          activeTraineeId: firstTrainee.id,
+          trainees: [firstTrainee]
+        };
+      }
+
+      function loadState() {
+        const fallback = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.trainees) || parsed.trainees.length === 0) {
+            return fallback;
+          }
+          parsed.trainees = parsed.trainees.map((t, idx) => Object.assign(createBlankTrainee(idx + 1), t));
+          return Object.assign({}, fallback, parsed);
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota issues
+        }
+      }
+
+      // =========================================================================
+      // 5. CONTROLLER & WEIGHTED SOLO CALCULATIONS
+      // =========================================================================
+      const app = {
+        state: loadState(),
+
+        init() {
+          this.render();
+        },
+
+        getActiveTrainee() {
+          const found = this.state.trainees.find(t => t.id === this.state.activeTraineeId);
+          if (found) return found;
+          this.state.activeTraineeId = this.state.trainees[0].id;
+          return this.state.trainees[0];
+        },
+
+        showToast(message, type = "info") {
+          const container = document.getElementById("toast-container");
+          if (!container) return;
+          const styles = {
+            info: "bg-navy-900 text-white border-gold-400",
+            success: "bg-emerald-900 text-white border-emerald-400",
+            warning: "bg-amber-900 text-white border-amber-400"
+          };
+          const div = document.createElement("div");
+          div.className = `pointer-events-auto border-l-4 rounded-xl px-4 py-3 shadow-lg text-xs sm:text-sm font-medium transition-all ${styles[type] || styles.info}`;
+          div.textContent = message;
+          container.appendChild(div);
+          setTimeout(() => {
+            div.style.opacity = "0";
+            setTimeout(() => div.remove(), 250);
+          }, 3200);
+        },
+
+        updateTraineeIdentity(field, value) {
+          const trainee = this.getActiveTrainee();
+          if (!trainee) return;
+          trainee[field] = String(value ?? "");
+          saveState(this.state);
+        },
+
+        saveIdentityBanner() {
+          const trainee = this.getActiveTrainee();
+          if (!trainee) return;
+          const fields = [
+            "fullName",
+            "traineeIdNumber",
+            "nationalIdOrPassport",
+            "batch",
+            "targetSector",
+            "targetRole",
+            "instructorName",
+            "assessorRegNumber",
+            "practiceDate"
+          ];
+          fields.forEach(f => {
+            const el = document.getElementById(`id-field-${f}`);
+            if (el) trainee[f] = el.value.trim();
+          });
+          if (!trainee.fullName) trainee.fullName = "Peserta Training";
+          if (!trainee.traineeIdNumber) trainee.traineeIdNumber = "LPK-DLF-000";
+          saveState(this.state);
+          this.showToast(`Identitas peserta "${trainee.fullName}" (${trainee.traineeIdNumber}) berhasil diterapkan.`, "success");
+          this.render();
+        },
+
+        addNewTrainee() {
+          const nextNum = this.state.trainees.length + 1;
+          const newTrainee = createBlankTrainee(nextNum);
+          this.state.trainees.push(newTrainee);
+          this.state.activeTraineeId = newTrainee.id;
+          saveState(this.state);
+          this.showToast(`Peserta baru ditambahkan: ${newTrainee.traineeIdNumber}`, "success");
+          this.render();
+        },
+
+        switchTrainee(traineeId) {
+          const exists = this.state.trainees.some(t => t.id === traineeId);
+          if (!exists) return;
+          this.state.activeTraineeId = traineeId;
+          saveState(this.state);
+          const t = this.getActiveTrainee();
+          this.showToast(`Peserta aktif: ${t.fullName} (${t.traineeIdNumber})`, "info");
+          this.render();
+        },
+
+        openDashboard() {
+          this.state.view = "dashboard";
+          saveState(this.state);
+          this.render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        },
+
+        openWorksheet(moduleId) {
+          const exists = PRACTICAL_MODULES.some(m => m.id === moduleId);
+          this.state.activeModuleId = exists ? moduleId : PRACTICAL_MODULES[0].id;
+          this.state.view = "worksheet";
+          saveState(this.state);
+          this.render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        },
+
+        openReportView() {
+          this.state.view = "report";
+          saveState(this.state);
+          this.render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        },
+
+        setWrittenResponse(fieldKey, value) {
+          const trainee = this.getActiveTrainee();
+          if (!trainee) return;
+          trainee.writtenResponses = trainee.writtenResponses || {};
+          trainee.writtenResponses[fieldKey] = value;
+          saveState(this.state);
+        },
+
+        togglePhysicalStep(stepKey) {
+          const trainee = this.getActiveTrainee();
+          if (!trainee) return;
+          trainee.physicalChecks = trainee.physicalChecks || {};
+          trainee.physicalChecks[stepKey] = !trainee.physicalChecks[stepKey];
+          saveState(this.state);
+          this.render();
+        },
+
+        setSoloIndicatorScore(indicatorId, levelNum) {
+          const trainee = this.getActiveTrainee();
+          if (!trainee) return;
+          trainee.soloScores = trainee.soloScores || {};
+          trainee.soloScores[indicatorId] = Number(levelNum);
+          saveState(this.state);
+          this.render();
+        },
+
+        setAssessorNote(moduleId, noteText) {
+          const trainee = this.getActiveTrainee();
+          if (!trainee) return;
+          trainee.assessorNotes = trainee.assessorNotes || {};
+          trainee.assessorNotes[moduleId] = noteText;
+          saveState(this.state);
+        },
+
+        calculateModuleMetrics(trainee, mod) {
+          const indicators = getModuleAllIndicators(mod);
+          let ratedCount = 0;
+          let sumLevel = 0;
+          indicators.forEach(ind => {
+            const val = Number((trainee.soloScores || {})[ind.id] || 0);
+            if (val >= 1 && val <= 5) {
+              ratedCount++;
+              sumLevel += val;
+            }
+          });
+
+          const totalIndicators = indicators.length;
+          const avgLevel = ratedCount > 0 ? sumLevel / ratedCount : 0;
+          const percentage = ratedCount > 0 ? Math.round((avgLevel / 5) * 100) : 0;
+          const soloBand = getSoloInfoByScore(avgLevel);
+
+          let totalPhysicalSteps = 0;
+          let donePhysicalSteps = 0;
+          let totalWrittenFields = 0;
+          let filledWrittenFields = 0;
+
+          (mod.roleWorksheets || []).forEach(rw => {
+            (rw.physicalTasks || []).forEach(pt => {
+              (pt.steps || []).forEach((_, sIdx) => {
+                totalPhysicalSteps++;
+                if ((trainee.physicalChecks || {})[`${pt.id}-s${sIdx}`]) {
+                  donePhysicalSteps++;
+                }
+              });
+            });
+            (rw.writtenTasks || []).forEach(wt => {
+              (wt.fields || []).forEach(f => {
+                totalWrittenFields++;
+                if (String((trainee.writtenResponses || {})[f.key] || "").trim().length > 0) {
+                  filledWrittenFields++;
+                }
+              });
+            });
+          });
+
+          return {
+            ratedCount,
+            totalIndicators,
+            avgLevel: Number(avgLevel.toFixed(2)),
+            percentage,
+            soloBand,
+            donePhysicalSteps,
+            totalPhysicalSteps,
+            filledWrittenFields,
+            totalWrittenFields
+          };
+        },
+
+        calculateOverallTraineeMetrics(trainee) {
+          let totalRated = 0;
+          let totalIndicators = 0;
+          let sumAvg = 0;
+          let modulesRatedCount = 0;
+          let competentModulesCount = 0;
+
+          PRACTICAL_MODULES.forEach(mod => {
+            const m = this.calculateModuleMetrics(trainee, mod);
+            totalRated += m.ratedCount;
+            totalIndicators += m.totalIndicators;
+            if (m.ratedCount > 0) {
+              sumAvg += m.avgLevel;
+              modulesRatedCount++;
+              if (m.avgLevel >= 3.5 && m.ratedCount === m.totalIndicators) {
+                competentModulesCount++;
+              }
+            }
+          });
+
+          const overallAvg = modulesRatedCount > 0 ? Number((sumAvg / modulesRatedCount).toFixed(2)) : 0;
+          const overallPercent = modulesRatedCount > 0 ? Math.round((overallAvg / 5) * 100) : 0;
+          const overallSolo = getSoloInfoByScore(overallAvg);
+
+          return {
+            totalRated,
+            totalIndicators,
+            modulesRatedCount,
+            competentModulesCount,
+            overallAvg,
+            overallPercent,
+            overallSolo
+          };
+        },
+
+        // Ekspor seluruh data peserta dalam 1 batch ke CSV (Excel-ready)
+        exportBatchCSV() {
+          const headers = [
+            "Trainee_ID",
+            "Nama_Lengkap",
+            "NIK_Paspor",
+            "Batch",
+            "Sektor_Target",
+            "Jabatan_Target",
+            "Instruktur_Asesor",
+            "No_Reg_Asesor",
+            "Tanggal_Praktik",
+            "MOD_01_FO_SOLO",
+            "MOD_02_HK_SOLO",
+            "MOD_03_FP_SOLO",
+            "MOD_04_FS_SOLO",
+            "MOD_05_BS_SOLO",
+            "MOD_06_SI_SOLO",
+            "Rata_Rata_SOLO",
+            "Persentase_Akhir",
+            "Predikat_SOLO",
+            "Status_Kelulusan"
+          ];
+
+          const rows = this.state.trainees.map(t => {
+            const modScores = PRACTICAL_MODULES.map(m => {
+              const met = this.calculateModuleMetrics(t, m);
+              return met.ratedCount > 0 ? `${met.avgLevel} (${met.percentage}%)` : "Belum Dinilai";
+            });
+            const ov = this.calculateOverallTraineeMetrics(t);
+            const cols = [
+              t.traineeIdNumber,
+              t.fullName,
+              t.nationalIdOrPassport || "-",
+              t.batch,
+              t.targetSector || "-",
+              t.targetRole,
+              t.instructorName,
+              t.assessorRegNumber || "-",
+              t.practiceDate,
+              ...modScores,
+              ov.overallAvg,
+              `${ov.overallPercent}%`,
+              `${ov.overallSolo.name} (${ov.overallSolo.labelId})`,
+              ov.overallSolo.competent ? "KOMPETEN (LULUS)" : "DALAM PEMBINAAN"
+            ];
+            return cols.map(c => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",");
+          });
+
+          const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+          const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `Rekap_Penilaian_SOLO_LPK_Delfi_${new Date().toISOString().slice(0, 10)}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          this.showToast("File CSV Rekap Batch berhasil diunduh (siap dibuka di Excel).", "success");
+        },
+
+        // Backup & Restore JSON untuk Deployment Kelas
+        exportJSONBackup() {
+          const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: "application/json;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `Backup_Workbook_LPK_Delfi_${new Date().toISOString().slice(0, 10)}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          this.showToast("Backup JSON seluruh data peserta & lembar kerja berhasil diunduh.", "success");
+        },
+
+        triggerJSONImport() {
+          const input = document.getElementById("json-import-input");
+          if (input) input.click();
+        },
+
+        handleJSONImport(event) {
+          const file = event.target.files && event.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = e => {
+            try {
+              const parsed = JSON.parse(String(e.target.result || "{}"));
+              if (!parsed || !Array.isArray(parsed.trainees) || parsed.trainees.length === 0) {
+                this.showToast("Format file JSON tidak valid.", "warning");
+                return;
+              }
+              this.state = Object.assign(createDefaultState(), parsed);
+              saveState(this.state);
+              this.showToast(`Berhasil memuat ${this.state.trainees.length} data peserta dari file backup JSON.`, "success");
+              this.render();
+            } catch (err) {
+              this.showToast("Gagal membaca file backup JSON.", "warning");
+            }
+          };
+          reader.readAsText(file);
+          event.target.value = "";
+        },
+
+        printCertificatePDF() {
+          const trainee = this.getActiveTrainee();
+          const ov = this.calculateOverallTraineeMetrics(trainee);
+          const certTitle = `Sertifikat Kompetensi Praktik SOLO - ${trainee.fullName} (${trainee.traineeIdNumber})`;
+
+          const certHtml = `
+            <!DOCTYPE html>
+            <html lang="id">
+            <head>
+              <meta charset="UTF-8" />
+              <title>${escapeHTML(certTitle)}</title>
+              <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+              <style>
+                body { font-family: 'Inter', sans-serif; margin: 24px; background: #FAF8F5; color: #0B192C; }
+                .cert-frame { border: 6px double #C5A059; background: #FFFFFF; padding: 36px 44px; border-radius: 16px; max-width: 920px; margin: 0 auto; }
+                h1 { font-family: 'Playfair Display', Georgia, serif; margin: 6px 0; }
+                table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+                th, td { border: 1px solid #CBD5E1; padding: 7px 10px; font-size: 11px; text-align: left; }
+                th { background: #0B192C; color: #FFFFFF; }
+                @media print { .no-print { display: none; } body { margin: 0; background: #FFFFFF; } }
+              </style>
+            </head>
+            <body>
+              <div class="no-print" style="max-width: 920px; margin: 0 auto 14px; padding: 10px 16px; background: #0B192C; color: #FFFFFF; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 13px; font-weight: 600;">${escapeHTML(certTitle)}</span>
+                <button onclick="window.print()" style="background: #C5A059; color: #0B192C; font-weight: 700; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer;">Cetak / Simpan Sertifikat PDF</button>
+              </div>
+              <div class="cert-frame">
+                <div style="text-align: center; border-bottom: 2px solid #C5A059; padding-bottom: 16px;">
+                  <div style="font-size: 12px; font-weight: 700; letter-spacing: 1.5px; color: #8F6D2E;">${escapeHTML(INSTITUTION_NAME)}</div>
+                  <h1 style="font-size: 30px; color: #0B192C;">SERTIFIKAT UJI KOMPETENSI PRAKTIK</h1>
+                  <div style="font-size: 12px; color: #475569;">Evaluasi Praktik Operasional Kapal Pesiar &amp; Perhotelan Internasional Berbasis SOLO Taxonomy</div>
+                </div>
+
+                <div style="text-align: center; margin: 22px 0;">
+                  <div style="font-size: 12px; color: #64748B;">Diberikan Kepada Peserta Training:</div>
+                  <div style="font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 800; color: #0B192C; margin: 6px 0;">${escapeHTML(trainee.fullName)}</div>
+                  <div style="font-size: 13px; font-weight: 700; color: #8F6D2E;">ID Peserta: ${escapeHTML(trainee.traineeIdNumber)} • NIK/Paspor: ${escapeHTML(trainee.nationalIdOrPassport || "-")}</div>
+                  <div style="font-size: 12px; color: #334155; margin-top: 4px;">Angkatan: <strong>${escapeHTML(trainee.batch)}</strong> • Bidang Target: <strong>${escapeHTML(trainee.targetSector)} (${escapeHTML(trainee.targetRole)})</strong></div>
+                </div>
+
+                <p style="font-size: 12.5px; line-height: 1.65; text-align: center; max-width: 760px; margin: 0 auto 14px; color: #1E293B;">
+                  Telah melaksanakan rangkaian lembar kerja tertulis dan uji praktik fisik nyata (Front Office/Purser, Kebersihan Fisik &amp; USPH 100 PPM Bleach, Memasak Menu Standar HACCP, Food &amp; Beverage Service, serta Keselamatan Maritim SOLAS) pada tanggal <strong>${escapeHTML(trainee.practiceDate)}</strong> dengan capaian:
+                </p>
+
+                <div style="background: #0B192C; color: #FFFFFF; border-radius: 10px; padding: 12px 18px; text-align: center; font-size: 13px;">
+                  Skor Rata-Rata SOLO Taxonomy: <strong style="color: #DEC082;">${ov.overallAvg} / 5.00 (${ov.overallPercent}%)</strong> —
+                  Predikat: <strong style="color: #DEC082;">${escapeHTML(ov.overallSolo.name)} (${escapeHTML(ov.overallSolo.labelId)})</strong> —
+                  Status: <strong style="color: #6EE7B7;">${ov.overallSolo.competent ? "KOMPETEN" : "DALAM PEMBINAAN"}</strong>
+                </div>
+
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Modul Praktik Operasional</th>
+                      <th>Rata-Rata Level SOLO</th>
+                      <th>Persentase</th>
+                      <th>Tingkat Capaian SOLO Taxonomy</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${PRACTICAL_MODULES.map(mod => {
+                      const m = this.calculateModuleMetrics(trainee, mod);
+                      return `
+                        <tr>
+                          <td><strong>${escapeHTML(mod.code)}</strong> — ${escapeHTML(mod.badge)}</td>
+                          <td>${m.ratedCount > 0 ? `${m.avgLevel} / 5.00` : "-"}</td>
+                          <td>${m.ratedCount > 0 ? `${m.percentage}%` : "-"}</td>
+                          <td>${escapeHTML(m.soloBand.name)} (${escapeHTML(m.soloBand.labelId)})</td>
+                        </tr>
+                      `;
+                    }).join("")}
+                  </tbody>
+                </table>
+
+                <table style="margin-top: 26px; text-align: center; border: none;">
+                  <tr>
+                    <td style="border: none; width: 33%; vertical-align: bottom; height: 74px;">
+                      Peserta Training,<br/><br/><br/>
+                      <strong><u>${escapeHTML(trainee.fullName)}</u></strong><br/>
+                      ID: ${escapeHTML(trainee.traineeIdNumber)}
+                    </td>
+                    <td style="border: none; width: 34%; vertical-align: bottom; height: 74px;">
+                      Instruktur / Asesor Praktik,<br/><br/><br/>
+                      <strong><u>${escapeHTML(trainee.instructorName)}</u></strong><br/>
+                      Reg: ${escapeHTML(trainee.assessorRegNumber || "-")}
+                    </td>
+                    <td style="border: none; width: 33%; vertical-align: bottom; height: 74px;">
+                      Mengetahui,<br/><br/><br/>
+                      <strong><u>Kepala LPK Delfi Wonosobo</u></strong><br/>
+                      Bersama BP3MI Wonosobo
+                    </td>
+                  </tr>
+                </table>
+              </div>
+            </body>
+            </html>
+          `;
+
+          try {
+            const blob = new Blob([certHtml], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const win = window.open(url, "_blank", "noopener,noreferrer");
+            if (win) {
+              win.addEventListener("load", () => {
+                setTimeout(() => {
+                  try { win.print(); } catch (e) {}
+                }, 400);
+              });
+              setTimeout(() => URL.revokeObjectURL(url), 15000);
+              this.showToast("Sertifikat Kompetensi Praktik dibuka untuk dicetak / disimpan PDF.", "success");
+              return;
+            }
+          } catch (err) {}
+          window.print();
+        },
+
+        printWorksheetPDF(moduleId = null) {
+          const trainee = this.getActiveTrainee();
+          const targets = moduleId
+            ? PRACTICAL_MODULES.filter(m => m.id === moduleId)
+            : PRACTICAL_MODULES;
+
+          const docTitle = moduleId && targets[0]
+            ? `${targets[0].code} - Work Sheet Praktik - ${trainee.fullName} (${trainee.traineeIdNumber})`
+            : `Buku Lembar Kerja Praktik SOLO Taxonomy - ${trainee.fullName} (${trainee.traineeIdNumber})`;
+
+          const bodySections = targets.map(mod => {
+            const metrics = this.calculateModuleMetrics(trainee, mod);
+            const allIndicators = getModuleAllIndicators(mod);
+            return `
+              <article style="page-break-after: always; margin-bottom: 28px;">
+                <div style="background: #0B192C; color: #FFFFFF; padding: 18px 22px; border-radius: 12px; border-bottom: 4px solid #C5A059;">
+                  <div style="color: #DEC082; font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px;">${escapeHTML(INSTITUTION_NAME)} • ${escapeHTML(mod.code)}</div>
+                  <h1 style="font-family: 'Playfair Display', Georgia, serif; font-size: 21px; margin: 5px 0 3px;">${escapeHTML(mod.title)}</h1>
+                  <div style="color: #CBD5E1; font-size: 11.5px;">${escapeHTML(mod.subtitle)}</div>
+                </div>
+
+                <table style="margin-top: 10px; background: #FAF8F5;">
+                  <tr>
+                    <td style="width: 26%;"><strong>Nama Peserta:</strong><br/>${escapeHTML(trainee.fullName)}</td>
+                    <td style="width: 24%;"><strong>ID &amp; NIK/Paspor:</strong><br/>${escapeHTML(trainee.traineeIdNumber)}<br/>${escapeHTML(trainee.nationalIdOrPassport || "-")}</td>
+                    <td style="width: 25%;"><strong>Batch &amp; Target:</strong><br/>${escapeHTML(trainee.batch)}<br/>${escapeHTML(trainee.targetSector)}</td>
+                    <td style="width: 25%;"><strong>Asesor &amp; Tanggal:</strong><br/>${escapeHTML(trainee.instructorName)} (${escapeHTML(trainee.assessorRegNumber || "-")})<br/>${escapeHTML(trainee.practiceDate)}</td>
+                  </tr>
+                </table>
+
+                <div style="margin-top: 10px; padding: 9px 12px; border-left: 4px solid #A8833E; background: #FAF8F5; font-size: 11.5px;">
+                  <strong>Tujuan Capaian Praktik:</strong> ${escapeHTML(mod.learningObjective)}
+                </div>
+
+                ${mod.roleWorksheets.map(rw => `
+                  <div style="border: 1.5px solid #1E3A5F; border-radius: 10px; padding: 12px; margin-top: 12px; page-break-inside: avoid;">
+                    <div style="background: #13294B; color: #DEC082; padding: 6px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700; margin-bottom: 8px;">
+                      PERSONNEL / JABATAN: ${escapeHTML(rw.roleName)} — ${escapeHTML(rw.zoneTitle)}
+                    </div>
+                    <div style="font-size: 11px; color: #334155; margin-bottom: 8px;">
+                      <strong>Alat, Bahan &amp; APD Wajib:</strong> ${escapeHTML(rw.toolsRequired.join(" • "))}
+                    </div>
+
+                    ${rw.writtenTasks.map(wt => `
+                      <div style="background: #FAF8F5; border: 1px solid #CBD5E1; border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; font-size: 11px;">
+                        <div style="font-weight: 700; color: #0B192C; margin-bottom: 3px;">${escapeHTML(wt.title)}</div>
+                        <div style="color: #475569; margin-bottom: 6px;">${escapeHTML(wt.prompt)}</div>
+                        ${wt.fields.map(f => {
+                          const ans = String((trainee.writtenResponses || {})[f.key] || "").trim();
+                          return `
+                            <div style="margin-bottom: 5px;">
+                              <div style="font-weight: 600; color: #1E293B; margin-bottom: 2px;">${escapeHTML(f.label)}</div>
+                              <div style="min-height: 28px; border: 1px dashed #94A3B8; background: #FFFFFF; padding: 5px 7px; border-radius: 4px;">
+                                ${ans ? escapeHTML(ans) : "<span style='color:#94A3B8;'>..........................................................................................................................</span>"}
+                              </div>
+                            </div>
+                          `;
+                        }).join("")}
+                      </div>
+                    `).join("")}
+
+                    ${rw.physicalTasks.map(pt => `
+                      <div style="border: 1px solid #CBD5E1; border-radius: 6px; padding: 8px 10px; margin-bottom: 6px; font-size: 11px;">
+                        <div style="font-weight: 700; color: #0B192C;">${escapeHTML(pt.taskName)}</div>
+                        <ul style="margin: 4px 0 0 18px; padding: 0; line-height: 1.5;">
+                          ${pt.steps.map((st, sIdx) => {
+                            const checked = Boolean((trainee.physicalChecks || {})[`${pt.id}-s${sIdx}`]);
+                            return `<li><strong>[${checked ? "✓ TERLAKSANA" : "☐ BELUM"}]</strong> ${escapeHTML(st)}</li>`;
+                          }).join("")}
+                        </ul>
+                      </div>
+                    `).join("")}
+                  </div>
+                `).join("")}
+
+                <h2 style="font-family: 'Playfair Display', Georgia, serif; font-size: 15px; color: #0B192C; margin: 14px 0 6px;">Lembar Penilaian Otomatis SOLO Taxonomy (Skala Level 1 – Level 5)</h2>
+                <table>
+                  <thead>
+                    <tr>
+                      <th style="width: 24%;">Indikator &amp; Jabatan</th>
+                      <th style="width: 13%;">L1 Prestructural (20%)</th>
+                      <th style="width: 13%;">L2 Unistructural (40%)</th>
+                      <th style="width: 13%;">L3 Multistructural (60%)</th>
+                      <th style="width: 14%;">L4 Relational (80%)</th>
+                      <th style="width: 14%;">L5 Ext. Abstract (100%)</th>
+                      <th style="width: 9%;">Skor</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${allIndicators.map(ind => {
+                      const val = Number((trainee.soloScores || {})[ind.id] || 0);
+                      return `
+                        <tr>
+                          <td><strong>${escapeHTML(ind.criterion)}</strong><br/><span style="color:#64748B;">Jabatan: ${escapeHTML(ind.roleName)} (${ind.weight}%)</span></td>
+                          <td style="${val === 1 ? "background:#FEE2E2;font-weight:700;" : ""}">${escapeHTML(ind.prestructural)}</td>
+                          <td style="${val === 2 ? "background:#FEF3C7;font-weight:700;" : ""}">${escapeHTML(ind.unistructural)}</td>
+                          <td style="${val === 3 ? "background:#E0F2FE;font-weight:700;" : ""}">${escapeHTML(ind.multistructural)}</td>
+                          <td style="${val === 4 ? "background:#DCFCE7;font-weight:700;" : ""}">${escapeHTML(ind.relational)}</td>
+                          <td style="${val === 5 ? "background:#0B192C;color:#DEC082;font-weight:700;" : ""}">${escapeHTML(ind.extendedAbstract)}</td>
+                          <td style="text-align:center;font-weight:700;">${val > 0 ? `Level ${val}<br/>(${val * 20}%)` : "-"}</td>
+                        </tr>
+                      `;
+                    }).join("")}
+                  </tbody>
+                </table>
+
+                <div style="margin-top: 10px; padding: 10px 14px; background: #0B192C; color: #FFFFFF; border-radius: 8px; font-size: 11.5px; display: flex; justify-content: space-between;">
+                  <span><strong>Rekapitulasi Modul:</strong> Rata-rata Level SOLO = <span style="color:#DEC082;">${metrics.avgLevel} / 5.00</span> (${metrics.percentage}%)</span>
+                  <span><strong>Predikat SOLO:</strong> <span style="color:#DEC082;">${escapeHTML(metrics.soloBand.name)} (${escapeHTML(metrics.soloBand.labelId)})</span></span>
+                </div>
+
+                <div style="margin-top: 8px; font-size: 11px; border: 1px solid #CBD5E1; padding: 8px 10px; border-radius: 6px;">
+                  <strong>Catatan &amp; Umpan Balik Instruktur / Asesor:</strong> ${escapeHTML((trainee.assessorNotes || {})[mod.id] || "....................................................................................................................................")}
+                </div>
+
+                <table style="margin-top: 14px; text-align: center;">
+                  <tr>
+                    <td style="width: 33%; height: 64px; vertical-align: bottom;">
+                      <strong>Peserta Training</strong><br/><br/><br/>
+                      ( ${escapeHTML(trainee.fullName)} — ID: ${escapeHTML(trainee.traineeIdNumber)} )
+                    </td>
+                    <td style="width: 34%; height: 64px; vertical-align: bottom;">
+                      <strong>Instruktur / Asesor Praktik</strong><br/><br/><br/>
+                      ( ${escapeHTML(trainee.instructorName)} )
+                    </td>
+                    <td style="width: 33%; height: 64px; vertical-align: bottom;">
+                      <strong>Kepala LPK Delfi Wonosobo</strong><br/><br/><br/>
+                      ( Bersama BP3MI Wonosobo )
+                    </td>
+                  </tr>
+                </table>
+              </article>
+            `;
+          }).join("");
+
+          const printDoc = `
+            <!DOCTYPE html>
+            <html lang="id">
+            <head>
+              <meta charset="UTF-8" />
+              <title>${escapeHTML(docTitle)}</title>
+              <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+              <style>
+                body { font-family: 'Inter', sans-serif; margin: 22px; color: #1E293B; }
+                table { width: 100%; border-collapse: collapse; }
+                th, td { border: 1px solid #CBD5E1; padding: 6px 8px; text-align: left; font-size: 10.5px; vertical-align: top; }
+                th { background: #0B192C; color: #FFFFFF; }
+                @media print { .no-print { display: none; } body { margin: 8px; } }
+              </style>
+            </head>
+            <body>
+              <div class="no-print" style="margin-bottom: 14px; padding: 12px 16px; background: #0B192C; color: #FFFFFF; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 13px; font-weight: 600;">${escapeHTML(docTitle)}</span>
+                <button onclick="window.print()" style="background: #C5A059; color: #0B192C; font-weight: 700; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer;">Cetak / Simpan PDF</button>
+              </div>
+              ${bodySections}
+            </body>
+            </html>
+          `;
+
+          try {
+            const blob = new Blob([printDoc], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const win = window.open(url, "_blank", "noopener,noreferrer");
+            if (win) {
+              win.addEventListener("load", () => {
+                setTimeout(() => {
+                  try { win.print(); } catch (e) {}
+                }, 400);
+              });
+              setTimeout(() => URL.revokeObjectURL(url), 15000);
+              this.showToast("Lembar Kerja Praktik siap dicetak / disimpan sebagai PDF.", "success");
+              return;
+            }
+          } catch (err) {}
+          window.print();
+        },
+
+        // =========================================================================
+        // 6. KOMPONEN RENDER UI
+        // =========================================================================
+        renderTopHeader() {
+          const trainee = this.getActiveTrainee();
+          return `
+            <header class="no-print sticky top-0 z-30 bg-navy-900/95 backdrop-blur-md text-white border-b border-gold-400/30">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                <button onclick="app.openDashboard()" class="flex items-center gap-3 text-left group">
+                  <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-400/50 flex items-center justify-center text-gold-300 font-serif-luxury font-bold text-base">
+                    DLF
+                  </div>
+                  <div>
+                    <div class="font-serif-luxury font-bold text-sm sm:text-base tracking-wide text-white group-hover:text-gold-300 transition-colors">
+                      LPK Delfi Wonosobo — Hospitality Academy
+                    </div>
+                    <div class="text-[11px] text-gold-300/90 hidden sm:block">
+                      Bersama BP3MI Wonosobo • Buku Lembar Kerja Praktik (SOLO Taxonomy) — Oleh ${AUTHOR_NAME}
+                    </div>
+                  </div>
+                </button>
+
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                  <span class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/10 border border-white/15 text-xs text-gold-300 font-semibold">
+                    ${escapeHTML(trainee.fullName)} (${escapeHTML(trainee.traineeIdNumber)})
+                  </span>
+                  <button onclick="app.openDashboard()" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                    this.state.view === "dashboard" ? "bg-gold-500 text-navy-950 font-bold" : "bg-white/10 hover:bg-white/15 text-white"
+                  }">
+                    Daftar Work Sheet
+                  </button>
+                  <button onclick="app.openReportView()" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                    this.state.view === "report" ? "bg-emerald-500 text-navy-950 font-bold" : "bg-emerald-600/30 hover:bg-emerald-600/40 border border-emerald-400/40 text-emerald-200"
+                  }">
+                    Rekap Nilai SOLO
+                  </button>
+                  <button onclick="app.printWorksheetPDF(null)" class="hidden md:inline-flex items-center px-3 py-1.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-400/40 text-gold-300 text-xs font-semibold">
+                    Cetak Semua PDF
+                  </button>
+                </div>
+              </div>
+            </header>
+          `;
+        },
+
+        renderTraineeIdentityBar() {
+          const trainee = this.getActiveTrainee();
+          return `
+            <div class="bg-navy-800/95 border border-gold-400/35 rounded-2xl p-4 sm:p-5 text-white space-y-4 shadow-md">
+              <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-white/10 pb-3">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-gold-300">Identitas Peserta Training, Multi-Trainee Roster &amp; Ekspor Batch</span>
+                  <h2 class="font-serif-luxury text-lg font-bold text-white">Data Otomatis Lembar Kerja, Rubrik SOLO &amp; Sertifikat Kompetensi</h2>
+                </div>
+                <div class="no-print flex flex-wrap items-center gap-2">
+                  <select
+                    onchange="app.switchTrainee(this.value)"
+                    aria-label="Pilih Peserta Training"
+                    class="px-3 py-2 rounded-xl bg-navy-950 border border-gold-400/40 text-xs text-white focus:outline-none"
+                  >
+                    ${this.state.trainees.map(t => `
+                      <option value="${escapeHTML(t.id)}" ${t.id === trainee.id ? "selected" : ""}>
+                        ${escapeHTML(t.traineeIdNumber)} — ${escapeHTML(t.fullName)}
+                      </option>
+                    `).join("")}
+                  </select>
+                  <button onclick="app.addNewTrainee()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-gold-300 border border-gold-400/30">
+                    + Peserta Baru
+                  </button>
+                  <button onclick="app.exportBatchCSV()" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white">
+                    Ekspor Batch CSV
+                  </button>
+                  <button onclick="app.exportJSONBackup()" class="px-3 py-2 rounded-xl bg-sky-800 hover:bg-sky-700 text-xs font-semibold text-white">
+                    Backup JSON
+                  </button>
+                  <button onclick="app.triggerJSONImport()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-200">
+                    Impor JSON
+                  </button>
+                  <input id="json-import-input" type="file" accept=".json" onchange="app.handleJSONImport(event)" class="hidden" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <label class="block text-[11px] font-semibold text-gold-300 mb-1">Nama Lengkap Peserta</label>
+                  <input
+                    id="id-field-fullName"
+                    type="text"
+                    value="${escapeHTML(trainee.fullName)}"
+                    onchange="app.updateTraineeIdentity('fullName', this.value)"
+                    class="w-full px-3 py-2 rounded-xl bg-navy-950/80 border border-white/15 text-white focus:outline-none focus:border-gold-400"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-gold-300 mb-1">Nomor ID Peserta (Trainee ID)</label>
+                  <input
+                    id="id-field-traineeIdNumber"
+                    type="text"
+                    value="${escapeHTML(trainee.traineeIdNumber)}"
+                    onchange="app.updateTraineeIdentity('traineeIdNumber', this.value)"
+                    class="w-full px-3 py-2 rounded-xl bg-navy-950/80 border border-white/15 text-white focus:outline-none focus:border-gold-400"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-gold-300 mb-1">NIK / Nomor Paspor (Opsional)</label>
+                  <input
+                    id="id-field-nationalIdOrPassport"
+                    type="text"
+                    value="${escapeHTML(trainee.nationalIdOrPassport || "")}"
+                    placeholder="Contoh: 3307... / C88..."
+                    onchange="app.updateTraineeIdentity('nationalIdOrPassport', this.value)"
+                    class="w-full px-3 py-2 rounded-xl bg-navy-950/80 border border-white/15 text-white focus:outline-none focus:border-gold-400"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-gold-300 mb-1">Angkatan / Batch</label>
+                  <input
+                    id="id-field-batch"
+                    type="text"
+                    value="${escapeHTML(trainee.batch)}"
+                    onchange="app.updateTraineeIdentity('batch', this.value)"
+                    class="w-full px-3 py-2 rounded-xl bg-navy-950/80 border border-white/15 text-white focus:outline-none focus:border-gold-400"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-gold-300 mb-1">Sektor Penempatan Target</label>
+                  <select
+                    id="id-field-targetSector"
+                    onchange="app.updateTraineeIdentity('targetSector', this.value)"
+                    class="w-full px-3 py-2 rounded-xl bg-navy-950/80 border border-white/15 text-white focus:outline-none focus:border-gold-400"
+                  >
+                    <option value="Cruise Line (Kapal Pesiar Internasional)" ${trainee.targetSector === "Cruise Line (Kapal Pesiar Internasional)" ? "selected" : ""}>Cruise Line (Kapal Pesiar Internasional)</option>
+                    <option value="Land Hotel (Hotel Bintang 5 Luar Negeri)" ${trainee.targetSector === "Land Hotel (Hotel Bintang 5 Luar Negeri)" ? "selected" : ""}>Land Hotel (Hotel Bintang 5 Luar Negeri)</option>
+                    <option value="Dual-Track Cruise &amp; Land Hotel" ${trainee.targetSector === "Dual-Track Cruise & Land Hotel" ? "selected" : ""}>Dual-Track Cruise &amp; Land Hotel</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-gold-300 mb-1">Jabatan Target Utama</label>
+                  <input
+                    id="id-field-targetRole"
+                    type="text"
+                    value="${escapeHTML(trainee.targetRole)}"
+                    onchange="app.updateTraineeIdentity('targetRole', this.value)"
+                    class="w-full px-3 py-2 rounded-xl bg-navy-950/80 border border-white/15 text-white focus:outline-none focus:border-gold-400"
+                  />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-gold-300 mb-1">Instruktur / Asesor &amp; No. Reg</label>
+                  <div class="flex gap-1.5">
+                    <input
+                      id="id-field-instructorName"
+                      type="text"
+                      value="${escapeHTML(trainee.instructorName)}"
+                      onchange="app.updateTraineeIdentity('instructorName', this.value)"
+                      class="w-3/5 px-2.5 py-2 rounded-xl bg-navy-950/80 border border-white/15 text-white focus:outline-none focus:border-gold-400"
+                    />
+                    <input
+                      id="id-field-assessorRegNumber"
+                      type="text"
+                      value="${escapeHTML(trainee.assessorRegNumber || "")}"
+                      placeholder="No. Reg"
+                      onchange="app.updateTraineeIdentity('assessorRegNumber', this.value)"
+                      class="w-2/5 px-2.5 py-2 rounded-xl bg-navy-950/80 border border-white/15 text-white focus:outline-none focus:border-gold-400"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-gold-300 mb-1">Tanggal Uji Praktik</label>
+                  <input
+                    id="id-field-practiceDate"
+                    type="date"
+                    value="${escapeHTML(trainee.practiceDate)}"
+                    onchange="app.updateTraineeIdentity('practiceDate', this.value)"
+                    class="w-full px-3 py-2 rounded-xl bg-navy-950/80 border border-white/15 text-white focus:outline-none focus:border-gold-400"
+                  />
+                </div>
+              </div>
+
+              <div class="no-print flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="text-[11px] text-slate-300">Tersimpan otomatis di perangkat ini • Total Peserta dalam Batch: <strong class="text-gold-300">${this.state.trainees.length} Peserta</strong></span>
+                <button onclick="app.saveIdentityBanner()" class="px-4 py-2 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold transition-colors">
+                  Simpan &amp; Terapkan Identitas
+                </button>
+              </div>
+            </div>
+          `;
+        },
+
+        renderDashboardView() {
+          const trainee = this.getActiveTrainee();
+          const overall = this.calculateOverallTraineeMetrics(trainee);
+
+          return `
+            <section class="bg-navy-900 text-white border-b-4 border-gold-400">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                  <div class="lg:col-span-8 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-300 text-xs font-semibold">
+                      <span>${INSTITUTION_NAME}</span>
+                    </div>
+                    <h1 class="font-serif-luxury text-2xl sm:text-4xl lg:text-5xl font-bold leading-tight text-white">
+                      Buku Lembar Kerja Praktik &amp; Penilaian SOLO Taxonomy
+                    </h1>
+                    <p class="text-slate-300 text-xs sm:text-sm max-w-3xl leading-relaxed">
+                      Disusun oleh <strong class="text-gold-300">${AUTHOR_NAME}</strong> mencakup <strong>6 Modul &amp; 19 Role Worksheets Spesifik Jabatan</strong>: Front Office &amp; Purser, Kebersihan Fisik Kamar/Kabin &amp; Laundry (USPH Red-Grey-White 100 PPM Bleach, Vomit Spill Kit &amp; Termal 71°C), Praktik Memasak 3 Menu Standar Internasional (HACCP &amp; Isolasi Alergen), Food Service &amp; Buffet, Bar &amp; Specialty Espresso, hingga Keselamatan Maritim SOLAS.
+                    </p>
+                  </div>
+
+                  <div class="lg:col-span-4 bg-navy-950/75 border border-gold-400/35 rounded-2xl p-5 space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-gold-300">Ringkasan Capaian SOLO Peserta Aktif</div>
+                    <div class="grid grid-cols-2 gap-3">
+                      <div class="bg-navy-900 rounded-xl p-3 border border-white/10">
+                        <div class="text-[11px] text-slate-400">Skor Rata-Rata SOLO</div>
+                        <div class="text-xl font-extrabold text-gold-300 mt-0.5">${overall.overallAvg} / 5.0</div>
+                        <div class="text-[11px] text-slate-300">${overall.overallPercent}% • ${escapeHTML(overall.overallSolo.name)}</div>
+                      </div>
+                      <div class="bg-navy-900 rounded-xl p-3 border border-white/10">
+                        <div class="text-[11px] text-slate-400">Indikator Terisi</div>
+                        <div class="text-xl font-extrabold text-emerald-300 mt-0.5">${overall.totalRated} / ${overall.totalIndicators}</div>
+                        <div class="text-[11px] text-slate-300">${overall.competentModulesCount}/6 Modul Kompeten</div>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button onclick="app.openReportView()" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors">
+                        Rekap Nilai SOLO -&gt;
+                      </button>
+                      <button onclick="app.printCertificatePDF()" class="px-3 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold transition-colors">
+                        Cetak Sertifikat
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                ${this.renderTraineeIdentityBar()}
+              </div>
+            </section>
+
+            <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1 w-full">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="font-serif-luxury text-lg sm:text-xl font-bold text-navy-900">Referensi Rubrik Penilaian SOLO Taxonomy (5 Tingkat Kompetensi Praktik)</h2>
+                  <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-900">Batas Kompeten Minimum: Level 4 — Relational (80%)</span>
+                </div>
+                ${renderSoloPyramidSVG()}
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                ${PRACTICAL_MODULES.map(mod => {
+                  const m = this.calculateModuleMetrics(trainee, mod);
+                  return `
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-xs hover:shadow-md transition-shadow overflow-hidden flex flex-col">
+                      <div class="p-4 bg-navy-900 border-b border-gold-400/25 space-y-2.5">
+                        <div class="flex items-center justify-between text-xs">
+                          <span class="px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-300 font-bold">${escapeHTML(mod.code)} • ${escapeHTML(mod.badge)}</span>
+                          <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${m.soloBand.badgeBg}">
+                            ${m.ratedCount > 0 ? `L${Math.round(m.avgLevel)} • ${m.percentage}%` : "Belum Dinilai"}
+                          </span>
+                        </div>
+                        ${renderModulePracticeBannerSVG(mod.id)}
+                      </div>
+
+                      <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div class="space-y-2.5">
+                          <h3 class="font-serif-luxury text-lg font-bold text-navy-900">${escapeHTML(mod.title)}</h3>
+                          <p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(mod.learningObjective)}</p>
+
+                          <div class="bg-ivory border border-gold-300/50 rounded-xl p-3 space-y-1">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-gold-600">${mod.roleWorksheets.length} Role Worksheets Berbasis Jabatan:</div>
+                            <ul class="list-disc list-inside text-xs text-slate-700 space-y-0.5">
+                              ${mod.roleWorksheets.map(rw => `<li>${escapeHTML(rw.roleName)}</li>`).join("")}
+                            </ul>
+                          </div>
+                        </div>
+
+                        <div class="space-y-3 pt-2 border-t border-slate-100">
+                          <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+                            <div class="bg-slate-50 rounded-lg p-2 border border-slate-200">
+                              <div class="text-slate-500">Isian Tertulis</div>
+                              <div class="font-bold text-navy-900">${m.filledWrittenFields}/${m.totalWrittenFields}</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-lg p-2 border border-slate-200">
+                              <div class="text-slate-500">Praktik Fisik</div>
+                              <div class="font-bold text-navy-900">${m.donePhysicalSteps}/${m.totalPhysicalSteps}</div>
+                            </div>
+                            <div class="bg-slate-50 rounded-lg p-2 border border-slate-200">
+                              <div class="text-slate-500">Skor SOLO</div>
+                              <div class="font-bold text-emerald-800">${m.avgLevel || "-"} / 5</div>
+                            </div>
+                          </div>
+
+                          <div class="grid grid-cols-2 gap-2">
+                            <button onclick="app.openWorksheet('${mod.id}')" class="px-3 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition-colors">
+                              Buka Work Sheet &amp; Nilai
+                            </button>
+                            <button onclick="app.printWorksheetPDF('${mod.id}')" class="px-3 py-2.5 rounded-xl border border-gold-400 bg-gold-100/70 hover:bg-gold-100 text-navy-900 text-xs font-bold transition-colors">
+                              Cetak / PDF Modul
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join("")}
+              </div>
+            </main>
+          `;
+        },
+
+        renderWorksheetView() {
+          const trainee = this.getActiveTrainee();
+          const mod = PRACTICAL_MODULES.find(m => m.id === this.state.activeModuleId) || PRACTICAL_MODULES[0];
+          const metrics = this.calculateModuleMetrics(trainee, mod);
+
+          return `
+            <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+              <div class="no-print">
+                ${this.renderTraineeIdentityBar()}
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <aside class="no-print lg:col-span-3 lg:sticky lg:top-20 space-y-4">
+                  <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-gold-600">Navigasi 6 Modul Praktik</div>
+                    <div class="space-y-1.5">
+                      ${PRACTICAL_MODULES.map(item => {
+                        const active = item.id === mod.id;
+                        const itemM = this.calculateModuleMetrics(trainee, item);
+                        return `
+                          <button
+                            onclick="app.openWorksheet('${item.id}')"
+                            class="w-full text-left px-3 py-2.5 rounded-xl border text-xs transition-colors ${
+                              active
+                                ? "bg-navy-900 text-white border-navy-900 font-bold"
+                                : "bg-slate-50 hover:bg-ivory text-slate-700 border-slate-200"
+                            }"
+                          >
+                            <div class="flex items-center justify-between">
+                              <span>${escapeHTML(item.code)}</span>
+                              <span class="${active ? "text-gold-300" : "text-slate-500"}">${itemM.ratedCount}/${itemM.totalIndicators}</span>
+                            </div>
+                            <div class="truncate mt-0.5">${escapeHTML(item.badge)}</div>
+                          </button>
+                        `;
+                      }).join("")}
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 space-y-2">
+                      <button onclick="app.printWorksheetPDF('${mod.id}')" class="w-full px-3 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold">
+                        Cetak / PDF Modul Ini
+                      </button>
+                      <button onclick="app.openReportView()" class="w-full px-3 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">
+                        Rekap Nilai &amp; Sertifikat
+                      </button>
+                    </div>
+                  </div>
+                </aside>
+
+                <div class="lg:col-span-9 space-y-6">
+                  <!-- HEADER LEMBAR KERJA PRAKTIK -->
+                  <section class="bg-navy-900 text-white rounded-2xl p-6 sm:p-8 border-b-4 border-gold-400 space-y-4 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span class="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 font-bold">${escapeHTML(mod.code)} • ${escapeHTML(mod.badge.toUpperCase())}</span>
+                      <span class="text-gold-300 font-semibold">${INSTITUTION_NAME}</span>
+                    </div>
+                    <div>
+                      <h1 class="font-serif-luxury text-2xl sm:text-3xl font-bold text-white">${escapeHTML(mod.title)}</h1>
+                      <p class="text-slate-300 text-xs sm:text-sm mt-1">${escapeHTML(mod.subtitle)}</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-navy-950/70 border border-gold-400/35 rounded-xl p-4 text-xs">
+                      <div>
+                        <span class="text-slate-400 block">Nama Peserta Training</span>
+                        <strong class="text-white text-sm">${escapeHTML(trainee.fullName)}</strong>
+                      </div>
+                      <div>
+                        <span class="text-slate-400 block">ID Peserta &amp; NIK/Paspor</span>
+                        <strong class="text-gold-300 text-sm">${escapeHTML(trainee.traineeIdNumber)}</strong>
+                        <span class="text-slate-300 block">${escapeHTML(trainee.nationalIdOrPassport || "-")}</span>
+                      </div>
+                      <div>
+                        <span class="text-slate-400 block">Batch &amp; Sektor Target</span>
+                        <strong class="text-white">${escapeHTML(trainee.batch)}</strong>
+                        <span class="text-slate-300 block">${escapeHTML(trainee.targetSector)}</span>
+                      </div>
+                      <div>
+                        <span class="text-slate-400 block">Asesor &amp; Tanggal Praktik</span>
+                        <strong class="text-white">${escapeHTML(trainee.instructorName)}</strong>
+                        <span class="text-gold-300 block">${escapeHTML(trainee.practiceDate)}</span>
+                      </div>
+                    </div>
+
+                    ${renderModulePracticeBannerSVG(mod.id)}
+
+                    <div class="bg-navy-950/60 border border-white/10 rounded-xl p-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                      <strong class="text-gold-300 block mb-1">Tujuan Capaian Kompetensi Modul:</strong>
+                      ${escapeHTML(mod.learningObjective)}
+                    </div>
+                  </section>
+
+                  <!-- LOOP SETIAP ROLE WORKSHEET BERBASIS JABATAN -->
+                  ${mod.roleWorksheets.map((rw, rwIdx) => `
+                    <section class="bg-white rounded-2xl border-2 border-navy-900/15 p-6 shadow-xs space-y-6">
+                      <div class="border-b border-slate-200 pb-4 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <span class="px-3 py-1 rounded-full bg-navy-900 text-gold-300 text-xs font-bold">
+                            Jabatan #${rwIdx + 1}: ${escapeHTML(rw.roleName)}
+                          </span>
+                          <span class="text-xs font-semibold text-slate-500">${escapeHTML(mod.code)}</span>
+                        </div>
+                        <h2 class="font-serif-luxury text-xl sm:text-2xl font-bold text-navy-900">${escapeHTML(rw.zoneTitle)}</h2>
+                        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 text-xs">
+                          <strong class="text-navy-900 uppercase tracking-wider block mb-1">Peralatan, Bahan &amp; APD Wajib Siap:</strong>
+                          <ul class="list-disc list-inside text-slate-700 space-y-0.5">
+                            ${rw.toolsRequired.map(tool => `<li>${escapeHTML(tool)}</li>`).join("")}
+                          </ul>
+                        </div>
+                      </div>
+
+                      <!-- BAGIAN A: LEMBAR KERJA TERTULIS -->
+                      <div class="space-y-4">
+                        <div>
+                          <span class="text-xs font-bold uppercase tracking-widest text-gold-600">Bagian A • Work Sheet Tertulis &amp; Analisis SOP</span>
+                          <h3 class="font-serif-luxury text-lg font-bold text-navy-900">Lembar Isian Perencanaan Kerja</h3>
+                        </div>
+                        ${rw.writtenTasks.map(wt => `
+                          <div class="rounded-2xl border border-gold-400/60 bg-ivory p-4 sm:p-5 space-y-3">
+                            <div>
+                              <h4 class="font-bold text-sm text-navy-900">${escapeHTML(wt.title)}</h4>
+                              <p class="text-xs sm:text-sm text-slate-700 mt-1 leading-relaxed">${escapeHTML(wt.prompt)}</p>
+                            </div>
+                            <div class="space-y-3">
+                              ${wt.fields.map(f => {
+                                const currentVal = (trainee.writtenResponses || {})[f.key] || "";
+                                return `
+                                  <div class="bg-white rounded-xl border border-slate-200 p-3 space-y-1.5">
+                                    <label class="block text-xs font-bold text-navy-900">${escapeHTML(f.label)}</label>
+                                    <textarea
+                                      rows="2"
+                                      placeholder="${escapeHTML(f.placeholder)}"
+                                      oninput="app.setWrittenResponse('${f.key}', this.value)"
+                                      class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-navy-900"
+                                    >${escapeHTML(currentVal)}</textarea>
+                                  </div>
+                                `;
+                              }).join("")}
+                            </div>
+                          </div>
+                        `).join("")}
+                      </div>
+
+                      <!-- BAGIAN B: CHECKLIST PRAKTIK FISIK NYATA -->
+                      <div class="space-y-3">
+                        <div>
+                          <span class="text-xs font-bold uppercase tracking-widest text-gold-600">Bagian B • Observasi Praktik Fisik Nyata</span>
+                          <h3 class="font-serif-luxury text-lg font-bold text-navy-900">Checklist Verifikasi Langkah Kerja Fisik</h3>
+                        </div>
+                        ${rw.physicalTasks.map(pt => `
+                          <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-2.5">
+                            <div class="text-xs sm:text-sm font-bold text-navy-900">${escapeHTML(pt.taskName)}</div>
+                            <div class="space-y-2">
+                              ${pt.steps.map((stepText, sIdx) => {
+                                const stepKey = `${pt.id}-s${sIdx}`;
+                                const checked = Boolean((trainee.physicalChecks || {})[stepKey]);
+                                return `
+                                  <button
+                                    type="button"
+                                    onclick="app.togglePhysicalStep('${stepKey}')"
+                                    class="w-full text-left flex items-start gap-3 p-3 rounded-xl border transition-all ${
+                                      checked
+                                        ? "bg-emerald-50/95 border-emerald-400 text-emerald-950"
+                                        : "bg-white border-slate-200 hover:bg-ivory text-slate-700"
+                                    }"
+                                  >
+                                    <span class="w-6 h-6 rounded-lg border flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+                                      checked
+                                        ? "bg-emerald-600 border-emerald-700 text-white"
+                                        : "bg-slate-100 border-slate-300 text-slate-400"
+                                    }">${checked ? "✓" : sIdx + 1}</span>
+                                    <span class="text-xs sm:text-sm leading-relaxed">${escapeHTML(stepText)}</span>
+                                  </button>
+                                `;
+                              }).join("")}
+                            </div>
+                          </div>
+                        `).join("")}
+                      </div>
+
+                      <!-- BAGIAN C: RUBRIK PENILAIAN SOLO TAXONOMY PER JABATAN -->
+                      <div class="space-y-3 pt-2 border-t border-slate-200">
+                        <div>
+                          <span class="text-xs font-bold uppercase tracking-widest text-gold-600">Bagian C • Penilaian Rubrik SOLO Taxonomy (${escapeHTML(rw.roleName)})</span>
+                          <h3 class="font-serif-luxury text-lg font-bold text-navy-900">Klik Tingkat SOLO (Level 1 – Level 5)</h3>
+                        </div>
+
+                        <div class="space-y-4">
+                          ${rw.soloIndicators.map(ind => {
+                            const selectedLevel = Number((trainee.soloScores || {})[ind.id] || 0);
+                            const levelTexts = [
+                              ind.prestructural,
+                              ind.unistructural,
+                              ind.multistructural,
+                              ind.relational,
+                              ind.extendedAbstract
+                            ];
+                            return `
+                              <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                  <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600">Bobot Indikator: ${ind.weight}%</span>
+                                    <h4 class="text-sm font-bold text-navy-900">${escapeHTML(ind.criterion)}</h4>
+                                  </div>
+                                  <span class="text-xs font-bold px-3 py-1 rounded-full border ${
+                                    selectedLevel > 0 ? SOLO_LEVELS[selectedLevel - 1].badgeBg : "bg-white text-slate-500 border-slate-300"
+                                  }">
+                                    ${selectedLevel > 0 ? `Level ${selectedLevel}: ${SOLO_LEVELS[selectedLevel - 1].name} (${selectedLevel * 20}%)` : "Belum Dinilai"}
+                                  </span>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-5 gap-2">
+                                  ${SOLO_LEVELS.map((lvl, idx) => {
+                                    const isChosen = selectedLevel === lvl.level;
+                                    return `
+                                      <button
+                                        type="button"
+                                        onclick="app.setSoloIndicatorScore('${ind.id}', ${lvl.level})"
+                                        class="text-left p-2.5 rounded-xl border transition-all flex flex-col justify-between gap-1.5 ${
+                                          isChosen
+                                            ? `${lvl.activeBg} shadow-sm scale-[1.01]`
+                                            : "bg-white hover:bg-ivory text-slate-700 border-slate-200"
+                                        }"
+                                      >
+                                        <div class="space-y-1">
+                                          <div class="flex items-center justify-between text-[11px] font-extrabold">
+                                            <span>${lvl.code} • ${lvl.percent}%</span>
+                                            ${isChosen ? "<span>★</span>" : ""}
+                                          </div>
+                                          <div class="text-xs font-bold">${lvl.name}</div>
+                                          <p class="text-[11px] leading-snug ${isChosen ? "opacity-95" : "text-slate-600"}">
+                                            ${escapeHTML(levelTexts[idx])}
+                                          </p>
+                                        </div>
+                                      </button>
+                                    `;
+                                  }).join("")}
+                                </div>
+                              </div>
+                            `;
+                          }).join("")}
+                        </div>
+                      </div>
+                    </section>
+                  `).join("")}
+
+                  <!-- RINGKASAN SKOR MODUL & CATATAN ASESOR -->
+                  <section class="bg-navy-900 text-white rounded-2xl p-6 border-b-4 border-gold-400 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                      <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-300">Rekapitulasi Otomatis ${escapeHTML(mod.code)}</span>
+                        <h3 class="font-serif-luxury text-xl font-bold text-white">Hasil Akhir Modul Praktik</h3>
+                      </div>
+                      <div class="bg-navy-950/80 border border-gold-400/40 rounded-xl px-4 py-2.5 text-right">
+                        <div class="text-lg font-extrabold text-gold-300">${metrics.avgLevel} / 5.00 (${metrics.percentage}%)</div>
+                        <div class="text-xs font-semibold text-emerald-300">${escapeHTML(metrics.soloBand.name)} — ${escapeHTML(metrics.soloBand.labelId)}</div>
+                      </div>
+                    </div>
+
+                    <div class="space-y-1.5">
+                      <label class="block text-xs font-bold uppercase tracking-wider text-gold-300">Catatan Evaluasi &amp; Rekomendasi Instruktur / Asesor</label>
+                      <textarea
+                        rows="2"
+                        placeholder="Tuliskan umpan balik kekuatan praktik peserta serta area peningkatan..."
+                        oninput="app.setAssessorNote('${mod.id}', this.value)"
+                        class="w-full rounded-xl border border-white/20 bg-navy-950/80 px-3.5 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-gold-400"
+                      >${escapeHTML((trainee.assessorNotes || {})[mod.id] || "")}</textarea>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </main>
+          `;
+        },
+
+        renderReportView() {
+          const trainee = this.getActiveTrainee();
+          const overall = this.calculateOverallTraineeMetrics(trainee);
+
+          return `
+            <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
+              <div class="no-print">
+                ${this.renderTraineeIdentityBar()}
+              </div>
+
+              <section class="bg-white rounded-2xl border-2 border-gold-400 shadow-lg overflow-hidden">
+                <div class="bg-navy-900 text-white p-6 sm:p-8 border-b-4 border-gold-400 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="text-gold-300 font-bold uppercase tracking-wider">${INSTITUTION_NAME}</span>
+                    <span class="px-3 py-1 rounded-full bg-gold-500/20 text-gold-300 font-semibold">Curriculum &amp; Assessment by ${AUTHOR_NAME}</span>
+                  </div>
+                  <h1 class="font-serif-luxury text-2xl sm:text-3xl font-bold text-white">
+                    Laporan Hasil Penilaian Praktik &amp; Rekapitulasi SOLO Taxonomy
+                  </h1>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-navy-950/75 border border-white/10 rounded-xl p-4 text-xs">
+                    <div>
+                      <span class="text-slate-400 block">Nama Peserta Training</span>
+                      <strong class="text-white text-sm">${escapeHTML(trainee.fullName)}</strong>
+                    </div>
+                    <div>
+                      <span class="text-slate-400 block">ID &amp; NIK/Paspor</span>
+                      <strong class="text-gold-300 text-sm">${escapeHTML(trainee.traineeIdNumber)}</strong>
+                      <span class="text-slate-300 block">${escapeHTML(trainee.nationalIdOrPassport || "-")}</span>
+                    </div>
+                    <div>
+                      <span class="text-slate-400 block">Batch &amp; Target</span>
+                      <strong class="text-white">${escapeHTML(trainee.batch)}</strong>
+                      <span class="text-slate-300 block">${escapeHTML(trainee.targetSector)} (${escapeHTML(trainee.targetRole)})</span>
+                    </div>
+                    <div>
+                      <span class="text-slate-400 block">Asesor &amp; Tanggal</span>
+                      <strong class="text-white">${escapeHTML(trainee.instructorName)} (${escapeHTML(trainee.assessorRegNumber || "-")})</strong>
+                      <span class="text-gold-300 block">${escapeHTML(trainee.practiceDate)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="rounded-2xl bg-ivory border border-gold-400/60 p-4 text-center">
+                      <div class="text-xs font-semibold text-slate-500">Rata-Rata Skor SOLO Keseluruhan</div>
+                      <div class="text-3xl font-extrabold text-navy-900 mt-1">${overall.overallAvg} / 5.00</div>
+                      <div class="text-sm font-bold text-gold-600 mt-0.5">${overall.overallPercent}%</div>
+                    </div>
+                    <div class="rounded-2xl bg-ivory border border-gold-400/60 p-4 text-center">
+                      <div class="text-xs font-semibold text-slate-500">Predikat Tingkat SOLO Taxonomy</div>
+                      <div class="text-xl font-extrabold text-navy-900 mt-1">${escapeHTML(overall.overallSolo.name)}</div>
+                      <div class="text-xs font-semibold text-slate-600 mt-0.5">${escapeHTML(overall.overallSolo.labelId)}</div>
+                    </div>
+                    <div class="rounded-2xl bg-ivory border border-gold-400/60 p-4 text-center">
+                      <div class="text-xs font-semibold text-slate-500">Status Kelulusan Kompetensi</div>
+                      <div class="text-xl font-extrabold mt-1 ${overall.overallSolo.competent ? "text-emerald-700" : "text-amber-700"}">
+                        ${overall.overallSolo.competent ? "KOMPETEN (LULUS)" : "DALAM PEMBINAAN"}
+                      </div>
+                      <div class="text-xs text-slate-600 mt-0.5">${overall.totalRated}/${overall.totalIndicators} Indikator Terisi</div>
+                    </div>
+                  </div>
+
+                  <!-- VISUAL BAR PROGRES TIAP MODUL -->
+                  <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-3">
+                    <div class="text-xs font-bold uppercase tracking-wider text-navy-900">Grafik Capaian Kompetensi per Modul Praktik</div>
+                    <div class="space-y-2.5">
+                      ${PRACTICAL_MODULES.map(mod => {
+                        const m = this.calculateModuleMetrics(trainee, mod);
+                        return `
+                          <div class="space-y-1 text-xs">
+                            <div class="flex justify-between font-semibold">
+                              <span class="text-navy-900">${escapeHTML(mod.code)} — ${escapeHTML(mod.badge)}</span>
+                              <span class="text-slate-700">${m.ratedCount > 0 ? `${m.avgLevel}/5.00 (${m.percentage}%) • ${escapeHTML(m.soloBand.name)}` : "Belum Dinilai"}</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                              <div class="h-full bg-navy-900 rounded-full transition-all" style="width: ${m.percentage}%"></div>
+                            </div>
+                          </div>
+                        `;
+                      }).join("")}
+                    </div>
+                  </div>
+
+                  <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr class="bg-navy-900 text-white">
+                          <th class="p-3 border border-slate-300">Kode &amp; Modul Praktik</th>
+                          <th class="p-3 border border-slate-300">Isian Work Sheet</th>
+                          <th class="p-3 border border-slate-300">Praktik Fisik</th>
+                          <th class="p-3 border border-slate-300">Rata-Rata SOLO</th>
+                          <th class="p-3 border border-slate-300">Persentase</th>
+                          <th class="p-3 border border-slate-300">Predikat Level SOLO</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${PRACTICAL_MODULES.map(mod => {
+                          const m = this.calculateModuleMetrics(trainee, mod);
+                          return `
+                            <tr class="hover:bg-slate-50">
+                              <td class="p-3 border border-slate-200">
+                                <strong class="text-navy-900 block">${escapeHTML(mod.code)} — ${escapeHTML(mod.badge)}</strong>
+                                <span class="text-slate-500 text-[11px]">${mod.roleWorksheets.length} Role Worksheets</span>
+                              </td>
+                              <td class="p-3 border border-slate-200 font-semibold">${m.filledWrittenFields} / ${m.totalWrittenFields}</td>
+                              <td class="p-3 border border-slate-200 font-semibold">${m.donePhysicalSteps} / ${m.totalPhysicalSteps}</td>
+                              <td class="p-3 border border-slate-200 font-bold text-navy-900">${m.ratedCount > 0 ? `${m.avgLevel} / 5.00` : "-"}</td>
+                              <td class="p-3 border border-slate-200 font-bold">${m.ratedCount > 0 ? `${m.percentage}%` : "-"}</td>
+                              <td class="p-3 border border-slate-200">
+                                <span class="px-2.5 py-1 rounded-full border text-[11px] font-bold ${m.soloBand.badgeBg}">
+                                  ${escapeHTML(m.soloBand.name)} (${escapeHTML(m.soloBand.labelId)})
+                                </span>
+                              </td>
+                            </tr>
+                          `;
+                        }).join("")}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 text-center text-xs">
+                    <div class="border border-slate-200 rounded-xl p-4 space-y-12">
+                      <div class="font-bold text-navy-900">Peserta Training</div>
+                      <div class="border-t border-slate-400 pt-1.5 font-semibold text-slate-800">
+                        ${escapeHTML(trainee.fullName)}<br/>ID: ${escapeHTML(trainee.traineeIdNumber)}
+                      </div>
+                    </div>
+                    <div class="border border-slate-200 rounded-xl p-4 space-y-12">
+                      <div class="font-bold text-navy-900">Instruktur / Asesor Praktik</div>
+                      <div class="border-t border-slate-400 pt-1.5 font-semibold text-slate-800">
+                        ${escapeHTML(trainee.instructorName)}<br/>Reg: ${escapeHTML(trainee.assessorRegNumber || "-")}
+                      </div>
+                    </div>
+                    <div class="border border-slate-200 rounded-xl p-4 space-y-12">
+                      <div class="font-bold text-navy-900">Kepala LPK Delfi Wonosobo</div>
+                      <div class="border-t border-slate-400 pt-1.5 font-semibold text-slate-800">
+                        LPK Delfi Wonosobo<br/>Bersama BP3MI Wonosobo
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="no-print flex flex-wrap justify-end gap-3 pt-2">
+                    <button onclick="app.printCertificatePDF()" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">
+                      Cetak Sertifikat Kompetensi PDF
+                    </button>
+                    <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 text-xs font-bold">
+                      Cetak Laporan Rekap Ini
+                    </button>
+                    <button onclick="app.printWorksheetPDF(null)" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold">
+                      Unduh Buku Work Sheet Lengkap (PDF)
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </main>
+          `;
+        },
+
+        renderFooter() {
+          return `
+            <footer class="no-print bg-navy-950 text-slate-400 border-t border-white/10 mt-12">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <div>
+                  <strong class="text-gold-300">${INSTITUTION_NAME}</strong> • Buku Lembar Kerja Praktik &amp; Penilaian SOLO Taxonomy oleh <strong class="text-white">${AUTHOR_NAME}</strong>.
+                </div>
+                <div>6 Modul • 19 Role Worksheets Personnel • Kebersihan USPH, Memasak 3 Menu &amp; Keselamatan SOLAS</div>
+              </div>
+            </footer>
+          `;
+        },
+
+        render() {
+          const root = document.getElementById("app-root");
+          if (!root) return;
+
+          let bodyHtml = "";
+          if (this.state.view === "worksheet") {
+            bodyHtml = this.renderWorksheetView();
+          } else if (this.state.view === "report") {
+            bodyHtml = this.renderReportView();
+          } else {
+            bodyHtml = this.renderDashboardView();
+          }
+
+          root.innerHTML = `
+            ${this.renderTopHeader()}
+            ${bodyHtml}
+            ${this.renderFooter()}
+          `;
+        }
+      };
+
+      window.app = app;
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => app.init());
+      } else {
+        app.init();
+      }
+    })();
+  </script>
+</body>
+</html>
